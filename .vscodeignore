@@ -1,0 +1,13 @@
+.vscode/**
+client/**
+server/**
+fixtures/**
+node_modules/**
+esbuild.js
+tsconfig.json
+vitest.config.ts
+**/*.map
+**/*.ts
+PLAN.md
+.gitignore
+.env

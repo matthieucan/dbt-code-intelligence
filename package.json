@@ -1,0 +1,61 @@
+{
+  "name": "dbt-code-intelligence",
+  "displayName": "dbt Code Intelligence",
+  "description": "Static code intelligence for dbt projects, driven by manifest.json.",
+  "version": "0.0.1",
+  "publisher": "picnic",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:sql",
+    "onLanguage:yaml",
+    "workspaceContains:**/dbt_project.yml"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "dbt Code Intelligence",
+      "properties": {
+        "dbt.manifestPath": {
+          "type": "string",
+          "default": "target/manifest.json",
+          "description": "Path to manifest.json, relative to the dbt project root."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "dbt.showModelInfo",
+        "title": "dbt: Show Model Info Panel"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc --noEmit",
+    "bundle": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production",
+    "package": "vsce package",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.11",
+    "yaml": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^2.24.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}
