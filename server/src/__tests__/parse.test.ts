@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { callAt, completionContext, scanCalls } from '../parse';
+
+// Cursor position is marked with | in these helpers.
+const at = (s: string) => {
+  const offset = s.indexOf('|');
+  return { text: s.replace('|', ''), offset };
+};
+
+describe('scanCalls', () => {
+  it('extracts literal args from ref/source', () => {
+    const calls = scanCalls("select * from {{ ref('stg_customers') }} join {{ source('stripe', 'payments') }}");
+    expect(calls.map((c) => c.fn)).toEqual(['ref', 'source']);
+    expect(calls[0].args.map((a) => a.value)).toEqual(['stg_customers']);
+    expect(calls[1].args.map((a) => a.value)).toEqual(['stripe', 'payments']);
+  });
+
+  it('marks non-literal args as null', () => {
+    const calls = scanCalls("ref(var('x'), 'model')");
+    expect(calls[0].args.map((a) => a.value)).toEqual([null, 'model']);
+  });
+});
+
+describe('callAt', () => {
+  it('finds the enclosing call at the cursor', () => {
+    const { text, offset } = at("{{ ref('cust|omers') }}");
+    expect(callAt(text, offset)?.args[0].value).toBe('customers');
+  });
+  it('returns undefined outside any call', () => {
+    const { text, offset } = at('select |1');
+    expect(callAt(text, offset)).toBeUndefined();
+  });
+});
+
+describe('completionContext', () => {
+  it('detects ref arg 0', () => {
+    const { text, offset } = at('{{ ref(|) }}');
+    expect(completionContext(text, offset)).toMatchObject({ kind: 'ref', argIndex: 0 });
+  });
+
+  it('counts commas for ref arg 1 and captures arg0', () => {
+    const { text, offset } = at("{{ ref('dbt_utils', |) }}");
+    expect(completionContext(text, offset)).toMatchObject({ kind: 'ref', argIndex: 1, arg0: 'dbt_utils' });
+  });
+
+  it('handles multiple calls on one line (nearest unmatched paren)', () => {
+    const { text, offset } = at("{{ ref('a') == source('stripe', |) }}");
+    expect(completionContext(text, offset)).toMatchObject({ kind: 'source', argIndex: 1, arg0: 'stripe' });
+  });
+
+  it('detects macro-name context inside {{ }}', () => {
+    const { text, offset } = at('{{ cents|');
+    expect(completionContext(text, offset)).toMatchObject({ kind: 'macro' });
+  });
+
+  it('is not macro context after {{ }} closes', () => {
+    const { text, offset } = at('{{ x }} plain| text');
+    expect(completionContext(text, offset)).toBeUndefined();
+  });
+});

@@ -6,6 +6,7 @@ import {
   ServerOptions,
   TransportKind,
 } from 'vscode-languageclient/node';
+import { ModelPanel } from './modelPanel';
 
 let client: LanguageClient;
 
@@ -22,13 +23,22 @@ export function activate(context: vscode.ExtensionContext) {
       { scheme: 'file', language: 'sql' },
       { scheme: 'file', language: 'yaml' },
     ],
-    synchronize: {
-      configurationSection: 'dbt',
+    synchronize: { configurationSection: 'dbt' },
+    initializationOptions: {
+      manifestPath: vscode.workspace.getConfiguration('dbt').get<string>('manifestPath'),
     },
   };
 
   client = new LanguageClient('dbt', 'dbt Code Intelligence', serverOptions, clientOptions);
-  client.start();
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('dbt.showModelInfo', () => ModelPanel.createOrShow(context, client)),
+    vscode.window.onDidChangeActiveTextEditor(() => ModelPanel.current?.refresh()),
+  );
+
+  client.start().then(() => {
+    client.onNotification('dbt/manifestReloaded', () => ModelPanel.current?.refresh());
+  });
 }
 
 export function deactivate(): Thenable<void> | undefined {
