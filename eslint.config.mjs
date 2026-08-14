@@ -8,10 +8,6 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   prettier,
   {
-    // manifest.json is untyped external data — `any` at that boundary is fine.
-    rules: { '@typescript-eslint/no-explicit-any': 'warn' },
-  },
-  {
     // CommonJS Node build script, not part of the TS project.
     files: ['**/*.js'],
     languageOptions: {

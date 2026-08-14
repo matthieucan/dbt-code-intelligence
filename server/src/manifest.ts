@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- this file parses manifest.json, untyped external data */
 import * as fs from 'fs';
 import * as path from 'path';
 import { pathToFileURL } from 'url';

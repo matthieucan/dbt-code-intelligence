@@ -37,13 +37,13 @@ describe('go-to-definition', () => {
 describe('hover', () => {
   it('shows model description and columns', () => {
     const { text, offset } = at("{{ ref('cust|omers') }}");
-    const md = (provideHover(idx, text, offset)!.contents as any).value;
+    const md = (provideHover(idx, text, offset)!.contents as { value: string }).value;
     expect(md).toContain('One row per customer.');
     expect(md).toContain('customer_id');
   });
   it('shows source description', () => {
     const { text, offset } = at("{{ source('stripe', 'pay|ments') }}");
-    const md = (provideHover(idx, text, offset)!.contents as any).value;
+    const md = (provideHover(idx, text, offset)!.contents as { value: string }).value;
     expect(md).toContain('Raw Stripe payments.');
   });
 });
