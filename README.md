@@ -31,4 +31,6 @@ npm test          # vitest
 npm run package   # -> .vsix
 ```
 
+Press **F5** to launch an Extension Development Host. It opens the bundled sample project (`examples/jaffle`, which ships a pre-compiled `target/manifest.json`) so you can try every feature immediately: open `models/marts/customers.sql` and type `{{ ref(`, hover a `source()`, run **dbt: Show Model Info Panel**, etc. The server logs project/manifest status to the **dbt Code Intelligence** output channel (View → Output).
+
 Architecture: a thin client (`client/`) hosts the webview and active-editor wiring; an LSP server (`server/`) owns the manifest index and all intelligence, making it portable to other editors.

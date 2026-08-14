@@ -29,12 +29,15 @@ connection.onInitialize((params: InitializeParams) => {
 
   const projectRoot = findProjectRoot(folders);
   if (projectRoot) {
+    connection.console.info(`dbt: project root ${projectRoot}, manifest ${manifestPath}`);
     watcher = new ManifestWatcher(projectRoot, manifestPath, (idx) => {
       index = idx;
       onManifestReload();
     });
   } else {
-    connection.console.warn('dbt: no dbt_project.yml found in workspace; intelligence disabled.');
+    connection.console.warn(
+      `dbt: no dbt_project.yml found in workspace folders [${folders.join(', ') || 'none'}]; intelligence disabled.`,
+    );
   }
 
   return {
@@ -57,6 +60,9 @@ function onManifestReload(): void {
     connection.window.showWarningMessage('dbt: manifest.json not found. Run `dbt compile` to enable code intelligence.');
   }
   manifestWasPresent = present;
+  connection.console.info(
+    `dbt: manifest ${present ? 'loaded' : 'absent'} — ${index?.allModels().length ?? 0} models, ${index?.allSources().length ?? 0} sources, ${index?.allMacros().length ?? 0} macros.`,
+  );
   // Re-run diagnostics for all open documents.
   for (const doc of documents.all()) refreshDiagnostics(doc);
   connection.sendNotification('dbt/manifestReloaded');

@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: stripe
+    description: Raw Stripe payments.
+    tables:
+      - name: payments
+        columns:
+          - name: payment_id
+          - name: amount
