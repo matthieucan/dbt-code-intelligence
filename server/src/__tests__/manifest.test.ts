@@ -3,7 +3,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Index } from '../manifest';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'),
+);
 const idx = Index.build(manifest, '/proj', 'jaffle_shop');
 
 describe('Index.build', () => {
@@ -33,7 +35,9 @@ describe('Index.build', () => {
   });
 
   it('builds reverse dependency map', () => {
-    expect(idx.childrenOf.get('model.jaffle_shop.stg_customers')).toEqual(['model.jaffle_shop.customers']);
+    expect(idx.childrenOf.get('model.jaffle_shop.stg_customers')).toEqual([
+      'model.jaffle_shop.customers',
+    ]);
     expect(idx.childrenOf.get('source.jaffle_shop.stripe.payments')?.sort()).toEqual([
       'model.jaffle_shop.customers',
       'model.jaffle_shop.stg_customers',
@@ -47,7 +51,9 @@ describe('Index.build', () => {
   });
 
   it('resolves URIs against project root', () => {
-    expect(idx.uriOf(idx.getModel('jaffle_shop', 'customers')!)).toBe('file:///proj/models/marts/customers.sql');
+    expect(idx.uriOf(idx.getModel('jaffle_shop', 'customers')!)).toBe(
+      'file:///proj/models/marts/customers.sql',
+    );
   });
 
   it('empty index degrades to no results', () => {

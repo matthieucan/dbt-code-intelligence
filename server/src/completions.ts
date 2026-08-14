@@ -3,7 +3,17 @@ import { Index } from './manifest';
 import { completionContext } from './parse';
 
 /** dbt/Jinja builtins that live outside the manifest — never suggest as macros. */
-const BUILTINS = new Set(['config', 'ref', 'source', 'adapter', 'env_var', 'this', 'var', 'execute', 'modules']);
+const BUILTINS = new Set([
+  'config',
+  'ref',
+  'source',
+  'adapter',
+  'env_var',
+  'this',
+  'var',
+  'execute',
+  'modules',
+]);
 
 export function provideCompletions(index: Index, text: string, offset: number): CompletionItem[] {
   const ctx = completionContext(text, offset);
@@ -27,7 +37,11 @@ function refCompletions(
   if (argIndex === 0) {
     return index.allModels().map((m) => {
       const samePkg = m.package_name === index.projectName;
-      const insert = inQuote ? m.name : samePkg ? `'${m.name}'` : `'${m.package_name}', '${m.name}'`;
+      const insert = inQuote
+        ? m.name
+        : samePkg
+          ? `'${m.name}'`
+          : `'${m.package_name}', '${m.name}'`;
       return {
         label: m.name,
         kind: CompletionItemKind.Class,
@@ -58,7 +72,12 @@ function refCompletions(
   return [];
 }
 
-function sourceCompletions(index: Index, argIndex: number, arg0: string | null, quoted: (s: string) => string): CompletionItem[] {
+function sourceCompletions(
+  index: Index,
+  argIndex: number,
+  arg0: string | null,
+  quoted: (s: string) => string,
+): CompletionItem[] {
   if (argIndex === 0) {
     const names = [...new Set(index.allSources().map((s) => s.source_name))];
     return names.map((name) => ({

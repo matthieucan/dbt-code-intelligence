@@ -11,7 +11,10 @@ export function computeDiagnostics(index: Index, doc: TextDocument): Diagnostic[
 
   for (const call of scanCalls(text)) {
     const [a0, a1] = call.args.map((a) => a.value);
-    const range = Range.create(doc.positionAt(call.open + 1), doc.positionAt(Math.max(call.open + 1, call.close - 1)));
+    const range = Range.create(
+      doc.positionAt(call.open + 1),
+      doc.positionAt(Math.max(call.open + 1, call.close - 1)),
+    );
 
     if (call.fn === 'ref') {
       // Only validate fully-literal calls.

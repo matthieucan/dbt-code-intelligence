@@ -17,7 +17,8 @@ export class ModelInfoViewProvider implements vscode.WebviewViewProvider {
     view.webview.options = { enableScripts: true };
     view.webview.html = renderHtml(this.context, view.webview);
     view.webview.onDidReceiveMessage((msg) => {
-      if (msg?.command === 'open' && msg.uri) vscode.commands.executeCommand('vscode.open', vscode.Uri.parse(msg.uri));
+      if (msg?.command === 'open' && msg.uri)
+        vscode.commands.executeCommand('vscode.open', vscode.Uri.parse(msg.uri));
     });
     view.onDidChangeVisibility(() => view.visible && this.refresh());
     this.refresh();
@@ -32,7 +33,9 @@ export class ModelInfoViewProvider implements vscode.WebviewViewProvider {
       return;
     }
     try {
-      const info = await this.client.sendRequest('dbt/modelInfo', { uri: editor.document.uri.toString() });
+      const info = await this.client.sendRequest('dbt/modelInfo', {
+        uri: editor.document.uri.toString(),
+      });
       this.view.webview.postMessage({ info });
     } catch {
       // Client not running yet; a later manifestReload/editor change refreshes.

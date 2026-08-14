@@ -14,13 +14,23 @@ export function computeSymbols(doc: TextDocument): DocumentSymbol[] {
   return symbols.sort((a, b) => a.range.start.line - b.range.start.line);
 }
 
-function collect(re: RegExp, text: string, doc: TextDocument, kind: SymbolKind, detail: string, out: DocumentSymbol[]): void {
+function collect(
+  re: RegExp,
+  text: string,
+  doc: TextDocument,
+  kind: SymbolKind,
+  detail: string,
+  out: DocumentSymbol[],
+): void {
   re.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     const nameStart = m.index + m[0].indexOf(m[1]);
     const range = Range.create(doc.positionAt(m.index), doc.positionAt(m.index + m[0].length));
-    const selection = Range.create(doc.positionAt(nameStart), doc.positionAt(nameStart + m[1].length));
+    const selection = Range.create(
+      doc.positionAt(nameStart),
+      doc.positionAt(nameStart + m[1].length),
+    );
     out.push({ name: m[1], detail, kind, range, selectionRange: selection });
   }
 }

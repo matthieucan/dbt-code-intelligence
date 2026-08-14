@@ -5,14 +5,18 @@ import { Index } from '../manifest';
 import { provideDefinition } from '../definition';
 import { provideHover } from '../hover';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'),
+);
 const idx = Index.build(manifest, '/proj', 'jaffle_shop');
 const at = (s: string) => ({ text: s.replace('|', ''), offset: s.indexOf('|') });
 
 describe('go-to-definition', () => {
   it('resolves 1-arg ref to the model file', () => {
     const { text, offset } = at("{{ ref('cust|omers') }}");
-    expect(provideDefinition(idx, text, offset)?.uri).toBe('file:///proj/models/marts/customers.sql');
+    expect(provideDefinition(idx, text, offset)?.uri).toBe(
+      'file:///proj/models/marts/customers.sql',
+    );
   });
   it('resolves 2-arg ref across packages', () => {
     const { text, offset } = at("{{ ref('dbt_utils', 'shared|_model') }}");
@@ -20,7 +24,9 @@ describe('go-to-definition', () => {
   });
   it('resolves source to its yml file', () => {
     const { text, offset } = at("{{ source('stripe', 'pay|ments') }}");
-    expect(provideDefinition(idx, text, offset)?.uri).toBe('file:///proj/models/staging/_sources.yml');
+    expect(provideDefinition(idx, text, offset)?.uri).toBe(
+      'file:///proj/models/staging/_sources.yml',
+    );
   });
   it('returns null for unknown model', () => {
     const { text, offset } = at("{{ ref('gh|ost') }}");

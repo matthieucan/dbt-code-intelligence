@@ -62,7 +62,10 @@ export type NodeEntry = ModelEntry | SourceEntry | MacroEntry;
 export function findProjectRoot(workspaceFolders: string[]): string | undefined {
   const isProject = (dir: string) => fs.existsSync(path.join(dir, 'dbt_project.yml'));
 
-  const envCandidates = [process.env.DBT_PROJECT_PATH, ...workspaceFolders.map(readDotEnvProjectPath)];
+  const envCandidates = [
+    process.env.DBT_PROJECT_PATH,
+    ...workspaceFolders.map(readDotEnvProjectPath),
+  ];
   for (const candidate of envCandidates) {
     if (candidate && isProject(candidate)) return candidate;
   }
@@ -74,7 +77,10 @@ function readDotEnvProjectPath(folder: string): string | undefined {
   try {
     const raw = fs.readFileSync(path.join(folder, '.env'), 'utf8');
     const line = raw.split(/\r?\n/).find((l) => l.trimStart().startsWith('DBT_PROJECT_PATH='));
-    return line?.slice(line.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '');
+    return line
+      ?.slice(line.indexOf('=') + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
   } catch {
     return undefined;
   }
@@ -118,7 +124,10 @@ export class Index {
     for (const node of Object.values(rawNodes)) {
       if (node.resource_type !== 'test') continue;
       const target: string | undefined =
-        node.attached_node ?? (node.depends_on?.nodes ?? []).find((n: string) => n.startsWith('model.') || n.startsWith('source.'));
+        node.attached_node ??
+        (node.depends_on?.nodes ?? []).find(
+          (n: string) => n.startsWith('model.') || n.startsWith('source.'),
+        );
       if (!target) continue;
       const test: Test = { name: node.test_metadata?.name ?? node.name };
       if (node.column_name) test.column = node.column_name;
@@ -165,7 +174,11 @@ export class Index {
         name: macro.name,
         package_name: macro.package_name,
         path: macro.original_file_path,
-        arguments: (macro.arguments ?? []).map((a: any) => ({ name: a.name, type: a.type, description: a.description })),
+        arguments: (macro.arguments ?? []).map((a: any) => ({
+          name: a.name,
+          type: a.type,
+          description: a.description,
+        })),
       });
     }
 

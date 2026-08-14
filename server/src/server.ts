@@ -57,7 +57,9 @@ function onManifestReload(): void {
   // Missing-manifest workspace warning (once per absence transition).
   const present = watcher?.hasManifest() ?? false;
   if (!present && manifestWasPresent) {
-    connection.window.showWarningMessage('dbt: manifest.json not found. Run `dbt compile` to enable code intelligence.');
+    connection.window.showWarningMessage(
+      'dbt: manifest.json not found. Run `dbt compile` to enable code intelligence.',
+    );
   }
   manifestWasPresent = present;
   connection.console.info(

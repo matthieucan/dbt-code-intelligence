@@ -4,10 +4,13 @@ import * as path from 'path';
 import { Index } from '../manifest';
 import { provideCompletions } from '../completions';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'),
+);
 const idx = Index.build(manifest, '/proj', 'jaffle_shop');
 
-const complete = (line: string) => provideCompletions(idx, line.replace('|', ''), line.indexOf('|'));
+const complete = (line: string) =>
+  provideCompletions(idx, line.replace('|', ''), line.indexOf('|'));
 
 describe('ref completions', () => {
   it('suggests all models at arg 0 with 1-arg form for same package', () => {

@@ -9,7 +9,9 @@ const at = (s: string) => {
 
 describe('scanCalls', () => {
   it('extracts literal args from ref/source', () => {
-    const calls = scanCalls("select * from {{ ref('stg_customers') }} join {{ source('stripe', 'payments') }}");
+    const calls = scanCalls(
+      "select * from {{ ref('stg_customers') }} join {{ source('stripe', 'payments') }}",
+    );
     expect(calls.map((c) => c.fn)).toEqual(['ref', 'source']);
     expect(calls[0].args.map((a) => a.value)).toEqual(['stg_customers']);
     expect(calls[1].args.map((a) => a.value)).toEqual(['stripe', 'payments']);
@@ -29,7 +31,10 @@ describe('scanCalls', () => {
       "join {{ source('stripe', 'payments') }}",
     ].join('\n');
     const calls = scanCalls(text);
-    expect(calls.map((c) => c.args.map((a) => a.value))).toEqual([['stg_customers'], ['stripe', 'payments']]);
+    expect(calls.map((c) => c.args.map((a) => a.value))).toEqual([
+      ['stg_customers'],
+      ['stripe', 'payments'],
+    ]);
   });
 
   it('bounds a malformed unclosed call to its {{ }} expression', () => {
@@ -57,12 +62,20 @@ describe('completionContext', () => {
 
   it('counts commas for ref arg 1 and captures arg0', () => {
     const { text, offset } = at("{{ ref('dbt_utils', |) }}");
-    expect(completionContext(text, offset)).toMatchObject({ kind: 'ref', argIndex: 1, arg0: 'dbt_utils' });
+    expect(completionContext(text, offset)).toMatchObject({
+      kind: 'ref',
+      argIndex: 1,
+      arg0: 'dbt_utils',
+    });
   });
 
   it('handles multiple calls on one line (nearest unmatched paren)', () => {
     const { text, offset } = at("{{ ref('a') == source('stripe', |) }}");
-    expect(completionContext(text, offset)).toMatchObject({ kind: 'source', argIndex: 1, arg0: 'stripe' });
+    expect(completionContext(text, offset)).toMatchObject({
+      kind: 'source',
+      argIndex: 1,
+      arg0: 'stripe',
+    });
   });
 
   it('detects macro-name context inside {{ }}', () => {

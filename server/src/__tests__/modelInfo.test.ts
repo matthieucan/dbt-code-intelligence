@@ -4,7 +4,9 @@ import * as path from 'path';
 import { Index } from '../manifest';
 import { getModelInfo } from '../modelInfo';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'),
+);
 const idx = Index.build(manifest, '/proj', 'jaffle_shop');
 
 describe('getModelInfo', () => {
@@ -13,8 +15,14 @@ describe('getModelInfo', () => {
     expect(info.name).toBe('customers');
     expect(info.config).toMatchObject({ materialized: 'table' });
     expect(info.tests.map((t) => t.name).sort()).toEqual(['not_null', 'unique']);
-    expect(info.parents.map((p) => `${p.type}:${p.name}`).sort()).toEqual(['model:stg_customers', 'source:payments']);
-    expect(info.columns.find((c) => c.name === 'customer_id')?.tests.sort()).toEqual(['not_null', 'unique']);
+    expect(info.parents.map((p) => `${p.type}:${p.name}`).sort()).toEqual([
+      'model:stg_customers',
+      'source:payments',
+    ]);
+    expect(info.columns.find((c) => c.name === 'customer_id')?.tests.sort()).toEqual([
+      'not_null',
+      'unique',
+    ]);
   });
 
   it('resolves a source file to its children', () => {

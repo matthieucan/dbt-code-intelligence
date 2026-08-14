@@ -61,6 +61,8 @@
     "watch": "node esbuild.js --watch",
     "vscode:prepublish": "node esbuild.js --production",
     "package": "vsce package",
+    "lint": "eslint .",
+    "format": "prettier --check .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -70,11 +72,16 @@
     "yaml": "^2.4.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.80.0",
     "@vscode/vsce": "^2.24.0",
     "esbuild": "^0.20.0",
+    "eslint": "^10.8.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.6",
     "typescript": "^5.4.0",
+    "typescript-eslint": "^8.67.0",
     "vitest": "^1.4.0"
   }
 }

@@ -6,13 +6,18 @@ import { Index } from '../manifest';
 import { computeDiagnostics } from '../diagnostics';
 import { computeSymbols } from '../symbols';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../fixtures/manifest.json'), 'utf8'),
+);
 const idx = Index.build(manifest, '/proj', 'jaffle_shop');
 const doc = (text: string) => TextDocument.create('file:///proj/models/x.sql', 'sql', 1, text);
 
 describe('diagnostics', () => {
   it('flags unknown ref and source, passes known ones', () => {
-    const d = computeDiagnostics(idx, doc("{{ ref('customers') }} {{ ref('ghost') }} {{ source('stripe', 'nope') }}"));
+    const d = computeDiagnostics(
+      idx,
+      doc("{{ ref('customers') }} {{ ref('ghost') }} {{ source('stripe', 'nope') }}"),
+    );
     expect(d.map((x) => x.message)).toEqual([
       "dbt: model 'ghost' not found in manifest.",
       "dbt: source 'stripe.nope' not found in manifest.",
@@ -31,7 +36,8 @@ describe('diagnostics', () => {
 
 describe('document symbols', () => {
   it('finds CTEs and jinja blocks', () => {
-    const text = 'with base as (\n  select 1\n), agg as (\n  select 2\n)\n{% block foo %}{% endblock %}';
+    const text =
+      'with base as (\n  select 1\n), agg as (\n  select 2\n)\n{% block foo %}{% endblock %}';
     expect(computeSymbols(doc(text)).map((s) => s.name)).toEqual(['base', 'agg', 'foo']);
   });
 });

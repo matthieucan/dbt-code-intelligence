@@ -36,13 +36,15 @@ export function getModelInfo(index: Index, uri: string): ModelInfo | null {
   if (entry.kind === 'model') {
     for (const parentKey of entry.depends_on) {
       const p = lookupManifestKey(index, parentKey);
-      if (p && p.kind !== 'macro') info.parents.push({ name: p.name, type: p.kind, uri: index.uriOf(p) });
+      if (p && p.kind !== 'macro')
+        info.parents.push({ name: p.name, type: p.kind, uri: index.uriOf(p) });
     }
   }
 
   for (const childKey of index.childrenOf.get(manifestKey) ?? []) {
     const c = index.nodes.get(childKey);
-    if (c?.kind === 'model') info.children.push({ name: c.name, type: 'model', uri: index.uriOf(c) });
+    if (c?.kind === 'model')
+      info.children.push({ name: c.name, type: 'model', uri: index.uriOf(c) });
   }
 
   return info;

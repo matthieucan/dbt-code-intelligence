@@ -1,74 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
-  <style>
-    body { font-family: var(--vscode-font-family); color: var(--vscode-foreground); padding: 0 12px; }
-    h1 { font-size: 1.3em; margin-bottom: 0; }
-    h2 { font-size: 1em; text-transform: uppercase; opacity: 0.7; margin: 18px 0 6px; border-bottom: 1px solid var(--vscode-panel-border); }
-    .pkg { opacity: 0.6; font-size: 0.9em; }
-    .desc { margin: 6px 0; }
-    a { color: var(--vscode-textLink-foreground); cursor: pointer; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    table { border-collapse: collapse; width: 100%; }
-    td, th { text-align: left; padding: 2px 8px 2px 0; vertical-align: top; }
-    .tag { display: inline-block; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); border-radius: 3px; padding: 0 6px; margin: 0 4px 4px 0; font-size: 0.85em; }
-    .empty { opacity: 0.6; font-style: italic; margin-top: 40px; text-align: center; }
-    code { font-family: var(--vscode-editor-font-family); }
-  </style>
-</head>
-<body>
-  <div id="root"><p class="empty">Open a dbt model (.sql) or source (.yml) to see its info.</p></div>
-  <script>
-    const vscode = acquireVsCodeApi();
-    const root = document.getElementById('root');
-
-    function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
-    function link(node) { return `<a data-uri="${esc(node.uri)}">${esc(node.name)}</a>`; }
-
-    function render(info) {
-      if (!info) {
-        root.innerHTML = '<p class="empty">Open a dbt model (.sql) or source (.yml) to see its info.</p>';
-        return;
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"
+    />
+    <style>
+      body {
+        font-family: var(--vscode-font-family);
+        color: var(--vscode-foreground);
+        padding: 0 12px;
       }
-      const parts = [];
-      parts.push(`<h1>${esc(info.name)}</h1><div class="pkg">${esc(info.package_name)}</div>`);
-      if (info.description) parts.push(`<div class="desc">${esc(info.description)}</div>`);
+      h1 {
+        font-size: 1.3em;
+        margin-bottom: 0;
+      }
+      h2 {
+        font-size: 1em;
+        text-transform: uppercase;
+        opacity: 0.7;
+        margin: 18px 0 6px;
+        border-bottom: 1px solid var(--vscode-panel-border);
+      }
+      .pkg {
+        opacity: 0.6;
+        font-size: 0.9em;
+      }
+      .desc {
+        margin: 6px 0;
+      }
+      a {
+        color: var(--vscode-textLink-foreground);
+        cursor: pointer;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 2px 8px 2px 0;
+        vertical-align: top;
+      }
+      .tag {
+        display: inline-block;
+        background: var(--vscode-badge-background);
+        color: var(--vscode-badge-foreground);
+        border-radius: 3px;
+        padding: 0 6px;
+        margin: 0 4px 4px 0;
+        font-size: 0.85em;
+      }
+      .empty {
+        opacity: 0.6;
+        font-style: italic;
+        margin-top: 40px;
+        text-align: center;
+      }
+      code {
+        font-family: var(--vscode-editor-font-family);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <p class="empty">Open a dbt model (.sql) or source (.yml) to see its info.</p>
+    </div>
+    <script>
+      const vscode = acquireVsCodeApi();
+      const root = document.getElementById('root');
 
-      const cfg = Object.entries(info.config || {}).filter(([, v]) => v != null && v !== '');
-      if (cfg.length) {
-        parts.push('<h2>Config</h2><table>');
-        for (const [k, v] of cfg) parts.push(`<tr><td><code>${esc(k)}</code></td><td>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`);
-        parts.push('</table>');
+      function esc(s) {
+        const d = document.createElement('div');
+        d.textContent = s == null ? '' : String(s);
+        return d.innerHTML;
+      }
+      function link(node) {
+        return `<a data-uri="${esc(node.uri)}">${esc(node.name)}</a>`;
       }
 
-      if (info.parents.length) parts.push('<h2>Parents</h2>' + info.parents.map((p) => `<div>${link(p)} <span class="pkg">${esc(p.type)}</span></div>`).join(''));
-      if (info.children.length) parts.push('<h2>Children</h2>' + info.children.map((c) => `<div>${link(c)}</div>`).join(''));
-
-      if (info.tests.length) {
-        parts.push('<h2>Tests</h2><div>');
-        for (const t of info.tests) parts.push(`<span class="tag">${esc(t.name)}${t.column ? ' · ' + esc(t.column) : ''}</span>`);
-        parts.push('</div>');
-      }
-
-      if (info.columns.length) {
-        parts.push('<h2>Columns</h2><table><tr><th>Name</th><th>Description</th><th>Tests</th></tr>');
-        for (const c of info.columns) {
-          parts.push(`<tr><td><code>${esc(c.name)}</code></td><td>${esc(c.description)}</td><td>${c.tests.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</td></tr>`);
+      function render(info) {
+        if (!info) {
+          root.innerHTML =
+            '<p class="empty">Open a dbt model (.sql) or source (.yml) to see its info.</p>';
+          return;
         }
-        parts.push('</table>');
+        const parts = [];
+        parts.push(`<h1>${esc(info.name)}</h1><div class="pkg">${esc(info.package_name)}</div>`);
+        if (info.description) parts.push(`<div class="desc">${esc(info.description)}</div>`);
+
+        const cfg = Object.entries(info.config || {}).filter(([, v]) => v != null && v !== '');
+        if (cfg.length) {
+          parts.push('<h2>Config</h2><table>');
+          for (const [k, v] of cfg)
+            parts.push(
+              `<tr><td><code>${esc(k)}</code></td><td>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`,
+            );
+          parts.push('</table>');
+        }
+
+        if (info.parents.length)
+          parts.push(
+            '<h2>Parents</h2>' +
+              info.parents
+                .map((p) => `<div>${link(p)} <span class="pkg">${esc(p.type)}</span></div>`)
+                .join(''),
+          );
+        if (info.children.length)
+          parts.push(
+            '<h2>Children</h2>' + info.children.map((c) => `<div>${link(c)}</div>`).join(''),
+          );
+
+        if (info.tests.length) {
+          parts.push('<h2>Tests</h2><div>');
+          for (const t of info.tests)
+            parts.push(
+              `<span class="tag">${esc(t.name)}${t.column ? ' · ' + esc(t.column) : ''}</span>`,
+            );
+          parts.push('</div>');
+        }
+
+        if (info.columns.length) {
+          parts.push(
+            '<h2>Columns</h2><table><tr><th>Name</th><th>Description</th><th>Tests</th></tr>',
+          );
+          for (const c of info.columns) {
+            parts.push(
+              `<tr><td><code>${esc(c.name)}</code></td><td>${esc(c.description)}</td><td>${c.tests.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</td></tr>`,
+            );
+          }
+          parts.push('</table>');
+        }
+        root.innerHTML = parts.join('');
       }
-      root.innerHTML = parts.join('');
-    }
 
-    root.addEventListener('click', (e) => {
-      const a = e.target.closest('a[data-uri]');
-      if (a) vscode.postMessage({ command: 'open', uri: a.getAttribute('data-uri') });
-    });
+      root.addEventListener('click', (e) => {
+        const a = e.target.closest('a[data-uri]');
+        if (a) vscode.postMessage({ command: 'open', uri: a.getAttribute('data-uri') });
+      });
 
-    window.addEventListener('message', (e) => render(e.data.info));
-  </script>
-</body>
+      window.addEventListener('message', (e) => render(e.data.info));
+    </script>
+  </body>
 </html>

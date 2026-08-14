@@ -14,12 +14,16 @@ export function provideHover(index: Index, text: string, offset: number): Hover 
 
 function renderEntry(entry: NodeEntry): string {
   if (entry.kind === 'macro') return `**macro** \`${entry.name}\``;
-  const title = entry.kind === 'model' ? `**model** \`${entry.name}\`` : `**source** \`${entry.source_name}.${entry.name}\``;
+  const title =
+    entry.kind === 'model'
+      ? `**model** \`${entry.name}\``
+      : `**source** \`${entry.source_name}.${entry.name}\``;
   const lines = [title, ''];
   if (entry.description) lines.push(entry.description, '');
   if (entry.columns.length) {
     lines.push('| Column | Description |', '| --- | --- |');
-    for (const c of entry.columns) lines.push(`| \`${c.name}\` | ${c.description.replace(/\n/g, ' ')} |`);
+    for (const c of entry.columns)
+      lines.push(`| \`${c.name}\` | ${c.description.replace(/\n/g, ' ')} |`);
   }
   return lines.join('\n');
 }

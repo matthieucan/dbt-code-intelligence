@@ -15,7 +15,11 @@ export function activate(context: vscode.ExtensionContext) {
 
   const serverOptions: ServerOptions = {
     run: { module: serverModule, transport: TransportKind.ipc },
-    debug: { module: serverModule, transport: TransportKind.ipc, options: { execArgv: ['--nolazy', '--inspect=6009'] } },
+    debug: {
+      module: serverModule,
+      transport: TransportKind.ipc,
+      options: { execArgv: ['--nolazy', '--inspect=6009'] },
+    },
   };
 
   const clientOptions: LanguageClientOptions = {
@@ -36,7 +40,9 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.registerWebviewViewProvider(ModelInfoViewProvider.viewId, provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    vscode.commands.registerCommand('dbt.showModelInfo', () => vscode.commands.executeCommand('dbt.modelInfo.focus')),
+    vscode.commands.registerCommand('dbt.showModelInfo', () =>
+      vscode.commands.executeCommand('dbt.modelInfo.focus'),
+    ),
     vscode.window.onDidChangeActiveTextEditor(() => provider.refresh()),
   );
 
