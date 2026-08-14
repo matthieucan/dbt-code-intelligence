@@ -32,17 +32,25 @@
     "commands": [
       {
         "command": "dbt.showModelInfo",
-        "title": "Show Model Info Panel",
-        "category": "dbt",
-        "icon": "$(list-tree)"
+        "title": "Focus Model Info Panel",
+        "category": "dbt"
       }
     ],
-    "menus": {
-      "editor/title": [
+    "viewsContainers": {
+      "panel": [
         {
-          "command": "dbt.showModelInfo",
-          "when": "resourceLangId == sql || resourceLangId == yaml",
-          "group": "navigation"
+          "id": "dbtPanel",
+          "title": "dbt",
+          "icon": "media/dbt-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "dbtPanel": [
+        {
+          "id": "dbt.modelInfo",
+          "name": "Model Info",
+          "type": "webview"
         }
       ]
     }
