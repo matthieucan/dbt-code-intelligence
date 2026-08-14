@@ -19,6 +19,23 @@ describe('scanCalls', () => {
     const calls = scanCalls("ref(var('x'), 'model')");
     expect(calls[0].args.map((a) => a.value)).toEqual([null, 'model']);
   });
+
+  it('ignores refs in comments and still finds real calls after them', () => {
+    // Unbalanced `ref(`/`source(` in comments must not swallow the real call.
+    const text = [
+      '-- example:  {{ ref(  and  {{ source(',
+      "select * from {{ ref('stg_customers') }}",
+      "/* {{ ref('commented_out') }} */",
+      "join {{ source('stripe', 'payments') }}",
+    ].join('\n');
+    const calls = scanCalls(text);
+    expect(calls.map((c) => c.args.map((a) => a.value))).toEqual([['stg_customers'], ['stripe', 'payments']]);
+  });
+
+  it('bounds a malformed unclosed call to its {{ }} expression', () => {
+    const calls = scanCalls("{{ ref('a' }} select {{ ref('b') }}");
+    expect(calls.map((c) => c.args[0].value)).toEqual(['a', 'b']);
+  });
 });
 
 describe('callAt', () => {

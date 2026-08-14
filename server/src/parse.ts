@@ -54,6 +54,14 @@ function parseArgs(text: string, open: number): { args: Arg[]; close: number } {
       i++;
       continue;
     }
+    if (c === '}' && text[i + 1] === '}') {
+      // A ref()/source() call lives inside a {{ }} expression; if we reach the
+      // expression close with the paren still open, the call is malformed. Stop
+      // here (close at the `}}`) so an unclosed paren can't swallow the rest of
+      // the document and skip real calls further on.
+      pushSegment(i);
+      return { args, close: i };
+    }
     if (c === '(') depth++;
     else if (c === ')') {
       depth--;
@@ -74,16 +82,59 @@ function parseArgs(text: string, open: number): { args: Arg[]; close: number } {
   return { args, close: text.length };
 }
 
-/** Scan every ref()/source() call in the text with literal-aware args. */
+/**
+ * Blank out comment bodies (SQL `--`, `/* *\/`, Jinja `{# #}`) with spaces,
+ * preserving length and newlines so offsets stay valid. String-literal aware so
+ * a `--` inside quotes isn't mistaken for a comment.
+ * ponytail: no backslash-escape handling in strings; dbt uses '' for a quote.
+ */
+export function maskComments(text: string): string {
+  const out = text.split('');
+  const n = text.length;
+  const blank = (from: number, to: number) => {
+    for (let k = from; k < to && k < n; k++) if (out[k] !== '\n') out[k] = ' ';
+  };
+  let i = 0;
+  while (i < n) {
+    const c = text[i];
+    if (c === '"' || c === "'") {
+      i++;
+      while (i < n && text[i] !== c) i++;
+      i++;
+    } else if (c === '-' && text[i + 1] === '-') {
+      const eol = text.indexOf('\n', i);
+      const to = eol === -1 ? n : eol;
+      blank(i, to);
+      i = to;
+    } else if (c === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      const to = end === -1 ? n : end + 2;
+      blank(i, to);
+      i = to;
+    } else if (c === '{' && text[i + 1] === '#') {
+      const end = text.indexOf('#}', i + 2);
+      const to = end === -1 ? n : end + 2;
+      blank(i, to);
+      i = to;
+    } else {
+      i++;
+    }
+  }
+  return out.join('');
+}
+
+/** Scan every ref()/source() call in the text with literal-aware args.
+ * Comments are ignored (a ref in a comment is neither navigable nor an error). */
 export function scanCalls(text: string): Call[] {
+  const masked = maskComments(text);
   const calls: Call[] = [];
   const re = /\b(ref|source)\s*\(/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
+  while ((m = re.exec(masked))) {
     const open = m.index + m[0].length - 1;
-    const { args, close } = parseArgs(text, open);
+    const { args, close } = parseArgs(masked, open);
     calls.push({ fn: m[1] as 'ref' | 'source', args, open, close });
-    re.lastIndex = close; // don't re-scan inside this call
+    re.lastIndex = Math.max(close, open + 1); // don't re-scan inside this call
   }
   return calls;
 }
