@@ -26,6 +26,37 @@
           "type": "string",
           "default": "target/manifest.json",
           "description": "Path to manifest.json, relative to the dbt project root."
+        },
+        "dbt.actions": {
+          "type": "array",
+          "markdownDescription": "Buttons shown in the Actions panel to act on the active model. `{model}` is replaced with its name.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "command"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Button label."
+              },
+              "command": {
+                "type": "string",
+                "description": "Shell command to run, e.g. `dbt run --select {model}`."
+              }
+            }
+          },
+          "default": [
+            {
+              "label": "Run model",
+              "command": "dbt run --select {model}"
+            },
+            {
+              "label": "Run tests",
+              "command": "dbt test --select {model}"
+            }
+          ]
         }
       }
     },
@@ -33,6 +64,11 @@
       {
         "command": "dbt.showModelInfo",
         "title": "Focus Model Info Panel",
+        "category": "dbt"
+      },
+      {
+        "command": "dbt.runAction",
+        "title": "Run dbt Action",
         "category": "dbt"
       }
     ],
@@ -47,16 +83,43 @@
     },
     "views": {
       "dbtSidebar": [
-        { "id": "dbt.model", "name": "Model" },
-        { "id": "dbt.config", "name": "Config" },
-        { "id": "dbt.lineage", "name": "Lineage" },
-        { "id": "dbt.tests", "name": "Tests" },
-        { "id": "dbt.columns", "name": "Columns" }
+        {
+          "id": "dbt.actions",
+          "name": "Actions"
+        },
+        {
+          "id": "dbt.model",
+          "name": "Model"
+        },
+        {
+          "id": "dbt.config",
+          "name": "Config"
+        },
+        {
+          "id": "dbt.lineage",
+          "name": "Lineage"
+        },
+        {
+          "id": "dbt.tests",
+          "name": "Tests"
+        },
+        {
+          "id": "dbt.columns",
+          "name": "Columns"
+        }
+      ]
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "dbt.runAction",
+          "when": "false"
+        }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "dbt.model",
+        "view": "dbt.actions",
         "contents": "Open a dbt model (.sql) or source (.yml) to see its info."
       }
     ]

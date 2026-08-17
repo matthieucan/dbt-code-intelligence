@@ -41,6 +41,13 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('dbt.showModelInfo', () =>
       vscode.commands.executeCommand(`${ModelInfoController.focusViewId}.focus`),
     ),
+    vscode.commands.registerCommand('dbt.runAction', (command: string) => {
+      const terminal =
+        vscode.window.terminals.find((t) => t.name === 'dbt') ??
+        vscode.window.createTerminal('dbt');
+      terminal.show();
+      terminal.sendText(command);
+    }),
     vscode.window.onDidChangeActiveTextEditor(() => controller.refresh()),
   );
 

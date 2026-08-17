@@ -58,6 +58,40 @@ class SectionProvider implements vscode.TreeDataProvider<Node> {
   }
 }
 
+/** Renders the configured dbt actions as clickable buttons for the active model. */
+class ActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
+  private model: string | null = null;
+  private readonly emitter = new vscode.EventEmitter<void>();
+  readonly onDidChangeTreeData = this.emitter.event;
+
+  setInfo(info: ModelInfo | null): void {
+    this.model = info?.name ?? null;
+    this.emitter.fire();
+  }
+
+  getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
+    return item;
+  }
+
+  getChildren(): vscode.TreeItem[] {
+    if (!this.model) return [];
+    const actions =
+      vscode.workspace
+        .getConfiguration('dbt')
+        .get<{ label: string; command: string }[]>('actions') ?? [];
+    return actions.map((a) => {
+      const item = new vscode.TreeItem(a.label);
+      item.iconPath = new vscode.ThemeIcon('play');
+      item.command = {
+        command: 'dbt.runAction',
+        title: a.label,
+        arguments: [a.command.replaceAll('{model}', this.model!)],
+      };
+      return item;
+    });
+  }
+}
+
 /** view id -> how to turn model info into that section's tree. */
 const SECTIONS: { id: string; build: (info: ModelInfo) => Node[] }[] = [
   {
@@ -118,11 +152,14 @@ const SECTIONS: { id: string; build: (info: ModelInfo) => Node[] }[] = [
 /** Owns the sidebar sections; fetches model info once and fans it out to each. */
 export class ModelInfoController {
   static readonly focusViewId = 'dbt.model';
-  private readonly providers: SectionProvider[] = [];
+  private readonly providers: { setInfo(info: ModelInfo | null): void }[] = [];
 
   constructor(private readonly client: LanguageClient) {}
 
   register(context: vscode.ExtensionContext): void {
+    const actions = new ActionsProvider();
+    this.providers.push(actions);
+    context.subscriptions.push(vscode.window.registerTreeDataProvider('dbt.actions', actions));
     for (const s of SECTIONS) {
       const p = new SectionProvider(s.build);
       this.providers.push(p);
