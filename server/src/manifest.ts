@@ -28,6 +28,8 @@ export interface ModelEntry {
   name: string;
   package_name: string;
   path: string;
+  /** Relative path of the model's yml property file, if any (from manifest patch_path). */
+  patchPath?: string;
   columns: Column[];
   description: string;
   config: Record<string, unknown>;
@@ -145,6 +147,8 @@ export class Index {
         name: node.name,
         package_name: node.package_name,
         path: node.original_file_path,
+        // patch_path is "<package>://<relative yml path>"; keep just the path.
+        patchPath: node.patch_path ? String(node.patch_path).split('://').pop() : undefined,
         description: node.description ?? '',
         config: node.config ?? {},
         columns: buildColumns(node.columns, tests),
@@ -244,6 +248,12 @@ export class Index {
   /** Absolute file:// URI of the entry's source file. */
   uriOf(entry: NodeEntry): string {
     return pathToFileURL(path.join(this.projectRoot, entry.path)).toString();
+  }
+
+  /** Absolute file:// URI of a model's yml property file, or undefined. */
+  patchUriOf(entry: NodeEntry): string | undefined {
+    if (entry.kind !== 'model' || !entry.patchPath) return undefined;
+    return pathToFileURL(path.join(this.projectRoot, entry.patchPath)).toString();
   }
 }
 

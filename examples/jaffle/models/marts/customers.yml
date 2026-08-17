@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: customers
+    description: One row per customer.
+    columns:
+      - name: customer_id
+        description: Primary key.
+      - name: first_name

@@ -6,6 +6,7 @@
       "name": "customers",
       "package_name": "jaffle_shop",
       "original_file_path": "models/marts/customers.sql",
+      "patch_path": "jaffle_shop://models/marts/customers.yml",
       "description": "One row per customer.",
       "config": { "materialized": "table", "tags": ["marts"] },
       "columns": {
@@ -19,6 +20,7 @@
       "name": "stg_customers",
       "package_name": "jaffle_shop",
       "original_file_path": "models/staging/stg_customers.sql",
+      "patch_path": "jaffle_shop://models/staging/stg_customers.yml",
       "description": "Staged customers.",
       "config": { "materialized": "view" },
       "columns": {},

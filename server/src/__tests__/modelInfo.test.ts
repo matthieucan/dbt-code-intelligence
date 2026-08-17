@@ -25,6 +25,12 @@ describe('getModelInfo', () => {
     ]);
   });
 
+  it('resolves a model from its yml property file (patch_path)', () => {
+    const info = getModelInfo(idx, 'file:///proj/models/marts/customers.yml')!;
+    expect(info.name).toBe('customers');
+    expect(info.parents.map((p) => p.name).sort()).toEqual(['payments', 'stg_customers']);
+  });
+
   it('resolves a source file to its children', () => {
     const info = getModelInfo(idx, 'file:///proj/models/staging/_sources.yml')!;
     expect(info.name).toBe('payments');

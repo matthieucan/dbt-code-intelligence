@@ -13,7 +13,9 @@ export interface ModelInfo {
 
 /** Build the panel payload for the node whose source file is `uri`, or null. */
 export function getModelInfo(index: Index, uri: string): ModelInfo | null {
-  const entry = [...index.nodes.values()].find((e) => index.uriOf(e) === uri);
+  const entry = [...index.nodes.values()].find(
+    (e) => index.uriOf(e) === uri || index.patchUriOf(e) === uri,
+  );
   if (!entry || entry.kind === 'macro') return null;
 
   const info: ModelInfo = {
