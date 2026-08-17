@@ -6,7 +6,7 @@ import {
   ServerOptions,
   TransportKind,
 } from 'vscode-languageclient/node';
-import { ModelInfoViewProvider } from './modelPanel';
+import { ModelInfoController } from './modelViews';
 
 let client: LanguageClient;
 
@@ -34,20 +34,19 @@ export function activate(context: vscode.ExtensionContext) {
   };
 
   client = new LanguageClient('dbt', 'dbt Code Intelligence', serverOptions, clientOptions);
-  const provider = new ModelInfoViewProvider(context, client);
+  const controller = new ModelInfoController(client);
+  controller.register(context);
 
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(ModelInfoViewProvider.viewId, provider, {
-      webviewOptions: { retainContextWhenHidden: true },
-    }),
     vscode.commands.registerCommand('dbt.showModelInfo', () =>
-      vscode.commands.executeCommand('dbt.modelInfo.focus'),
+      vscode.commands.executeCommand(`${ModelInfoController.focusViewId}.focus`),
     ),
-    vscode.window.onDidChangeActiveTextEditor(() => provider.refresh()),
+    vscode.window.onDidChangeActiveTextEditor(() => controller.refresh()),
   );
 
   client.start().then(() => {
-    client.onNotification('dbt/manifestReloaded', () => provider.refresh());
+    client.onNotification('dbt/manifestReloaded', () => controller.refresh());
+    controller.refresh();
   });
 }
 

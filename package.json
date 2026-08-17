@@ -37,23 +37,29 @@
       }
     ],
     "viewsContainers": {
-      "panel": [
+      "activitybar": [
         {
-          "id": "dbtPanel",
+          "id": "dbtSidebar",
           "title": "dbt",
           "icon": "media/dbt-icon.svg"
         }
       ]
     },
     "views": {
-      "dbtPanel": [
-        {
-          "id": "dbt.modelInfo",
-          "name": "Model Info",
-          "type": "webview"
-        }
+      "dbtSidebar": [
+        { "id": "dbt.model", "name": "Model" },
+        { "id": "dbt.config", "name": "Config" },
+        { "id": "dbt.lineage", "name": "Lineage" },
+        { "id": "dbt.tests", "name": "Tests" },
+        { "id": "dbt.columns", "name": "Columns" }
       ]
-    }
+    },
+    "viewsWelcome": [
+      {
+        "view": "dbt.model",
+        "contents": "Open a dbt model (.sql) or source (.yml) to see its info."
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc --noEmit",
