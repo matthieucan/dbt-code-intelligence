@@ -171,7 +171,9 @@ export class ModelInfoController {
   async refresh(): Promise<void> {
     const editor = vscode.window.activeTextEditor;
     let info: ModelInfo | null = null;
-    if (editor && ['sql', 'yaml'].includes(editor.document.languageId)) {
+    // Gate on extension, not languageId: dbt SQL surfaces under many language ids
+    // (jinja-sql, sql-bigquery, ...) depending on which extension is installed.
+    if (editor && /\.(sql|ya?ml)$/i.test(editor.document.uri.path)) {
       try {
         info = await this.client.sendRequest('dbt/modelInfo', {
           uri: editor.document.uri.toString(),
