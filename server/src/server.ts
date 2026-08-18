@@ -9,6 +9,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { fileURLToPath } from 'url';
 import { findProjectRoot, Index, ManifestWatcher } from './manifest';
 import { provideCompletions } from './completions';
+import { closerNeedingSpace } from './parse';
 import { provideDefinition } from './definition';
 import { provideHover } from './hover';
 import { computeDiagnostics } from './diagnostics';
@@ -86,7 +87,18 @@ documents.onDidClose((e) => connection.sendDiagnostics({ uri: e.document.uri, di
 connection.onCompletion((params) => {
   const doc = documents.get(params.textDocument.uri);
   if (!doc || !index) return [];
-  return provideCompletions(index, doc.getText(), doc.offsetAt(params.position));
+  const text = doc.getText();
+  const offset = doc.offsetAt(params.position);
+  const items = provideCompletions(index, text, offset);
+  // Bracket auto-close glues the closing `}}`/`%}` to the call (`{{ ref('x')}}`);
+  // when we complete inside such an expression, also restore the missing space.
+  const closer = items.length ? closerNeedingSpace(text, offset) : undefined;
+  if (closer !== undefined) {
+    const pos = doc.positionAt(closer);
+    const spaceEdit = { range: { start: pos, end: pos }, newText: ' ' };
+    for (const it of items) it.additionalTextEdits = [spaceEdit];
+  }
+  return items;
 });
 
 connection.onDefinition((params) => {

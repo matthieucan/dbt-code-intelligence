@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callAt, completionContext, scanCalls } from '../parse';
+import { callAt, closerNeedingSpace, completionContext, scanCalls } from '../parse';
 
 // Cursor position is marked with | in these helpers.
 const at = (s: string) => {
@@ -86,5 +86,25 @@ describe('completionContext', () => {
   it('is not macro context after {{ }} closes', () => {
     const { text, offset } = at('{{ x }} plain| text');
     expect(completionContext(text, offset)).toBeUndefined();
+  });
+});
+
+describe('closerNeedingSpace', () => {
+  const off = (s: string) => closerNeedingSpace(s.replace('|', ''), s.indexOf('|'));
+  it('flags a glued }} after the cursor', () => {
+    // "{{ ref('|')}}" -> closer at the first `}` index
+    expect(off("{{ ref('|')}}")).toBe(10);
+  });
+  it('flags a glued %} closer', () => {
+    expect(off("{% set x = ref('|')%}")).toBe(18);
+  });
+  it('leaves an already-spaced closer alone', () => {
+    expect(off("{{ ref('|') }}")).toBeUndefined();
+  });
+  it('bails when a new opener intervenes before any closer', () => {
+    expect(off("{{ ref('|') and {{ other }}")).toBeUndefined();
+  });
+  it('returns undefined when no closer follows', () => {
+    expect(off("{{ ref('|'")).toBeUndefined();
   });
 });

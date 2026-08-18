@@ -200,6 +200,26 @@ function identBefore(text: string, parenIdx: number): string {
   return text.slice(j + 1, end);
 }
 
+/**
+ * If `offset` sits in a Jinja expression whose closing delimiter is glued to
+ * the preceding token (e.g. bracket auto-close produces `{{ ref('x')}}`),
+ * return the offset of that closer so a caller can insert a space before it.
+ * Undefined when already spaced, no closer ahead, or a new opener intervenes.
+ */
+export function closerNeedingSpace(text: string, offset: number): number | undefined {
+  for (let i = offset; i < text.length - 1; i++) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (c === '\n') return undefined;
+    if (c === '{' && (next === '{' || next === '%' || next === '#')) return undefined; // new opener
+    if (next === '}' && (c === '}' || c === '%' || c === '#')) {
+      const prev = text[i - 1];
+      return prev === undefined || isSpace(prev) ? undefined : i;
+    }
+  }
+  return undefined;
+}
+
 /** Macro-name context: `{{` then optional whitespace then a partial word. */
 function macroContext(text: string, offset: number): CompletionContext {
   const open = text.lastIndexOf('{{', offset - 1);
