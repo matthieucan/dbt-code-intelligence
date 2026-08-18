@@ -23,9 +23,11 @@ export function activate(context: vscode.ExtensionContext) {
   };
 
   const clientOptions: LanguageClientOptions = {
+    // Match by path, not languageId: other extensions remap .sql to jinja-sql,
+    // snowflake-sql, etc. (mirrors the extension-based gate in modelViews.ts).
     documentSelector: [
-      { scheme: 'file', language: 'sql' },
-      { scheme: 'file', language: 'yaml' },
+      { scheme: 'file', pattern: '**/*.sql' },
+      { scheme: 'file', pattern: '**/*.{yml,yaml}' },
     ],
     synchronize: { configurationSection: 'dbt' },
     initializationOptions: {
