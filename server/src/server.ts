@@ -36,7 +36,9 @@ connection.onInitialize((params: InitializeParams) => {
     });
   } else {
     connection.console.warn(
-      `dbt: no dbt_project.yml found in workspace folders [${folders.join(', ') || 'none'}]; intelligence disabled.`,
+      `dbt: no dbt_project.yml found in workspace folders [${
+        folders.join(', ') || 'none'
+      }]; intelligence disabled.`,
     );
   }
 
@@ -63,7 +65,9 @@ function onManifestReload(): void {
   }
   manifestWasPresent = present;
   connection.console.info(
-    `dbt: manifest ${present ? 'loaded' : 'absent'} — ${index?.allModels().length ?? 0} models, ${index?.allSources().length ?? 0} sources, ${index?.allMacros().length ?? 0} macros.`,
+    `dbt: manifest ${present ? 'loaded' : 'absent'} — ${index?.allModels().length ?? 0} models, ${
+      index?.allSources().length ?? 0
+    } sources, ${index?.allMacros().length ?? 0} macros.`,
   );
   // Re-run diagnostics for all open documents.
   for (const doc of documents.all()) refreshDiagnostics(doc);

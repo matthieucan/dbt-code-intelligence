@@ -16,7 +16,7 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 
 The extension activates in any workspace containing a `dbt_project.yml`. It reads `target/manifest.json`, so run `dbt compile` (or any dbt command that writes the manifest) to populate intelligence.
 
-| Setting            | Default                | Description                                                              |
+| Setting            | Default                | Description                                                             |
 | ------------------ | ---------------------- | ----------------------------------------------------------------------- |
 | `dbt.manifestPath` | `target/manifest.json` | Path to `manifest.json`, relative to the dbt project root.              |
 | `dbt.actions`      | Run model / Run tests  | Buttons in the Actions view; `{model}` is replaced with the model name. |
