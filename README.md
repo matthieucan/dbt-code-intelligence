@@ -1,4 +1,4 @@
-# dbt Code Intelligence
+# dbt-code-intelligence
 
 Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code, driven entirely by dbt's `manifest.json`. No warehouse connection, no catalog, no Python required.
 
@@ -11,6 +11,24 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 - **Document symbols** (Outline) for CTEs and Jinja blocks
 - **dbt sidebar** — an activity-bar view that follows the active editor, with sections for the model, its config, lineage (parents/children, clickable), tests, and columns
 - **Actions** — configurable buttons in the sidebar to run shell commands against the active model (e.g. `dbt run`/`dbt test`), see `dbt.actions`
+
+## Comparison with other solutions
+
+Multiple dbt extensions already exist. Here's how dbt-code-intelligence compares:
+
+- _[dbt](https://marketplace.visualstudio.com/items?itemName=dbtLabsInc.dbt) (Official
+  extension by dbt Labs)_. dbt-code-intelligence works with dbt Core, and is
+  open-source.
+- _[Power User for
+  dbt](https://marketplace.visualstudio.com/items?itemName=innoverio.vscode-dbt-power-user)_. dbt-code-intelligence
+  is less featureful, but much more lightweight. It doesn't contain any feature gate-kept
+  by proprietary servers and paid 3rd party subscriptions.
+- _[vscode-dbt](https://marketplace.visualstudio.com/items?itemName=bastienboutonnet.vscode-dbt)_. dbt-code-intelligence
+  provides a different feature set, not revolving around code snippets.
+- _[dbt-formatter](https://marketplace.visualstudio.com/items?itemName=henriblancke.vscode-dbt-formatter)_. dbt-code-intelligence
+  does not do formatting.
+- _[dbt-shortcuts](https://marketplace.visualstudio.com/items?itemName=foldager.dbt-shortcuts)_. dbt-code-intelligence
+  can let you run any dbt command associated to the current model, and can be customized.
 
 ## Setup
 
