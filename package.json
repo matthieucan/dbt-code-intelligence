@@ -5,6 +5,7 @@
   "version": "0.0.1",
   "publisher": "picnic",
   "license": "MIT",
+  "icon": "media/dbt-sparkles.png",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -77,7 +78,7 @@
         {
           "id": "dbtSidebar",
           "title": "dbt",
-          "icon": "media/dbt-icon.svg"
+          "icon": "media/dbt-sparkles.svg"
         }
       ]
     },
