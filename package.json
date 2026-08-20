@@ -2,7 +2,7 @@
   "name": "dbt-code-intelligence",
   "displayName": "dbt Code Intelligence",
   "description": "Static code intelligence for dbt projects, driven by manifest.json.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "matthieucan",
   "repository": "https://github.com/matthieucan/dbt-code-intelligence",
   "license": "MIT",
@@ -50,10 +50,22 @@
             }
           },
           "default": [
-            { "label": "dbt debug", "command": "dbt debug" },
-            { "label": "dbt compile", "command": "dbt compile" },
-            { "label": "dbt run", "command": "dbt run" },
-            { "label": "dbt test", "command": "dbt test" }
+            {
+              "label": "dbt debug",
+              "command": "dbt debug"
+            },
+            {
+              "label": "dbt compile",
+              "command": "dbt compile"
+            },
+            {
+              "label": "dbt run",
+              "command": "dbt run"
+            },
+            {
+              "label": "dbt test",
+              "command": "dbt test"
+            }
           ]
         },
         "dbt.actions": {
