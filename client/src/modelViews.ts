@@ -58,6 +58,26 @@ class SectionProvider implements vscode.TreeDataProvider<Node> {
   }
 }
 
+/** Renders the configured dbt project actions as clickable buttons, always visible. */
+class ProjectActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
+  getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
+    return item;
+  }
+
+  getChildren(): vscode.TreeItem[] {
+    const actions =
+      vscode.workspace
+        .getConfiguration('dbt')
+        .get<{ label: string; command: string }[]>('projectActions') ?? [];
+    return actions.map((a) => {
+      const item = new vscode.TreeItem(a.label);
+      item.iconPath = new vscode.ThemeIcon('play');
+      item.command = { command: 'dbt.runAction', title: a.label, arguments: [a.command] };
+      return item;
+    });
+  }
+}
+
 /** Renders the configured dbt actions as clickable buttons for the active model. */
 class ActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
   private model: string | null = null;
@@ -157,6 +177,9 @@ export class ModelInfoController {
   constructor(private readonly client: LanguageClient) {}
 
   register(context: vscode.ExtensionContext): void {
+    context.subscriptions.push(
+      vscode.window.registerTreeDataProvider('dbt.projectActions', new ProjectActionsProvider()),
+    );
     const actions = new ActionsProvider();
     this.providers.push(actions);
     context.subscriptions.push(vscode.window.registerTreeDataProvider('dbt.actions', actions));

@@ -29,9 +29,36 @@
           "default": "target/manifest.json",
           "description": "Path to manifest.json, relative to the dbt project root."
         },
+        "dbt.projectActions": {
+          "type": "array",
+          "markdownDescription": "Buttons shown in the Project Actions panel for project-level dbt commands.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "command"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Button label."
+              },
+              "command": {
+                "type": "string",
+                "description": "Shell command to run, e.g. `dbt run`."
+              }
+            }
+          },
+          "default": [
+            { "label": "dbt debug", "command": "dbt debug" },
+            { "label": "dbt compile", "command": "dbt compile" },
+            { "label": "dbt run", "command": "dbt run" },
+            { "label": "dbt test", "command": "dbt test" }
+          ]
+        },
         "dbt.actions": {
           "type": "array",
-          "markdownDescription": "Buttons shown in the Actions panel to act on the active model. `{model}` is replaced with its name.",
+          "markdownDescription": "Buttons shown in the Model Actions panel to act on the active model. `{model}` is replaced with its name.",
           "items": {
             "type": "object",
             "required": [
@@ -86,8 +113,12 @@
     "views": {
       "dbtSidebar": [
         {
+          "id": "dbt.projectActions",
+          "name": "Project"
+        },
+        {
           "id": "dbt.actions",
-          "name": "Actions"
+          "name": "Model actions"
         },
         {
           "id": "dbt.model",
@@ -122,7 +153,7 @@
     "viewsWelcome": [
       {
         "view": "dbt.actions",
-        "contents": "Open a dbt model (.sql) or source (.yml) to see its info."
+        "contents": "Open a dbt model (.sql) or source (.yml) to see its actions."
       }
     ]
   },
