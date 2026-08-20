@@ -2,7 +2,7 @@
   "name": "dbt-code-intelligence",
   "displayName": "dbt Code Intelligence",
   "description": "Static code intelligence for dbt projects, driven by manifest.json.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "matthieucan",
   "repository": "https://github.com/matthieucan/dbt-code-intelligence",
   "license": "MIT",
