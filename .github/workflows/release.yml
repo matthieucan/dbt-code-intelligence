@@ -21,8 +21,13 @@ jobs:
           pkg=$(node -p "require('./package.json').version")
           tag=${GITHUB_REF_NAME#v}
           [ "$pkg" = "$tag" ] || { echo "Tag $tag != package.json $pkg"; exit 1; }
-      - run: npx vsce package
+      - run: npx vsce package -o dbt-code-intelligence.vsix
       - uses: softprops/action-gh-release@v2
         with:
           files: '*.vsix'
           generate_release_notes: true
+      - name: Publish to Open VSX
+        uses: HaaLeo/publish-vscode-extension@v2
+        with:
+          pat: ${{ secrets.OVSX_PAT }}
+          extensionFile: dbt-code-intelligence.vsix

@@ -25,5 +25,6 @@ The workflow then:
 - Fails the release if the tag doesn't match `package.json` (keeps the two from drifting).
 - Runs `vsce package` to build the `.vsix`.
 - Creates a GitHub Release for the tag with auto-generated release notes and the `.vsix` attached.
+- Publishes to [Open VSX](https://open-vsx.org) via [`HaaLeo/publish-vscode-extension`](https://github.com/HaaLeo/publish-vscode-extension#readme).
 
-The extension is **not** published to the VS Code Marketplace — the release is a downloadable `.vsix`. To add Marketplace publishing, set a `VSCE_PAT` secret and add a `vsce publish` step.
+Publishing requires an `OVSX_PAT` repo secret — an [Open VSX access token](https://github.com/eclipse/openvsx/wiki/Publishing-Extensions#3-create-an-access-token).
