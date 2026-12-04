@@ -41,6 +41,23 @@ The extension activates in any workspace containing a `dbt_project.yml`. It read
 
 Project root detection: `DBT_PROJECT_PATH` (env var or `.env` file) → first workspace folder with a `dbt_project.yml`.
 
+## Other plugins
+
+Use [Better Jinja](https://marketplace.visualstudio.com/items?itemName=samuelcolvin.jinjahtml)
+for lightweight SQL and Jinja syntax highlighting. Add this to your dbt workspace’s
+`.vscode/settings.json`:
+
+```json
+{
+  "files.associations": {
+    "*.sql": "jinja-sql"
+  }
+}
+```
+
+`dbt-code-intelligence` matches `.sql` files by path, so completions and navigation
+still work in the `jinja-sql` language mode.
+
 ## Development
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for local setup, building, running, and the release process.
