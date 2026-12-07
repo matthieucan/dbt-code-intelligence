@@ -257,13 +257,22 @@ export class Index {
   }
 }
 
+export type ManifestStatus = {
+  state: 'loaded' | 'missing' | 'invalid' | 'unreadable';
+  projectRoot: string;
+  path: string;
+  lastLoadedAt?: number;
+  detail?: string;
+};
+
 /**
  * Watches manifest.json, rebuilds the index on change, and fires onReload.
  * Handles cold start: if target/ is missing it is created and watched until
  * manifest.json appears.
  */
 export class ManifestWatcher {
-  index: Index;
+  private index?: Index;
+  private lastLoadedAt?: number;
   private readonly manifestPath: string;
   private readonly manifestName: string;
   private readonly watchDir: string;
@@ -273,27 +282,28 @@ export class ManifestWatcher {
   constructor(
     private readonly projectRoot: string,
     manifestRelPath: string,
-    private readonly onReload: (index: Index) => void,
+    private readonly onReload: (status: ManifestStatus, index: Index | undefined) => void,
   ) {
     this.manifestPath = path.join(projectRoot, manifestRelPath);
     this.manifestName = path.basename(this.manifestPath);
     this.watchDir = path.dirname(this.manifestPath);
-    this.index = Index.empty(projectRoot, readProjectName(projectRoot));
   }
 
   start(): void {
-    if (!fs.existsSync(this.watchDir)) {
-      fs.mkdirSync(this.watchDir, { recursive: true });
-    }
+    this.reload();
+  }
+
+  private watch(): void {
+    if (this.watcher) return;
     try {
+      if (!fs.existsSync(this.watchDir)) fs.mkdirSync(this.watchDir, { recursive: true });
       this.watcher = fs.watch(this.watchDir, (_event, filename) => {
-        if (filename === this.manifestName) this.scheduleReload();
+        if (!filename || filename === this.manifestName) this.scheduleReload();
       });
+      this.watcher.on('error', () => this.closeWatcher());
     } catch {
-      // Directory vanished or platform lacks watch support; degrade silently.
+      // Manual reload is still available when watching is unsupported.
     }
-    if (fs.existsSync(this.manifestPath)) this.reload();
-    else this.onReload(this.index);
   }
 
   private scheduleReload(): void {
@@ -301,24 +311,61 @@ export class ManifestWatcher {
     this.debounce = setTimeout(() => this.reload(), MANIFEST_DEBOUNCE_MS);
   }
 
-  private reload(): void {
-    const projectName = readProjectName(this.projectRoot);
+  reload(): void {
+    clearTimeout(this.debounce);
+    this.watch();
+    let raw: string;
     try {
-      const raw = fs.readFileSync(this.manifestPath, 'utf8');
-      this.index = Index.build(JSON.parse(raw), this.projectRoot, projectName);
-    } catch {
-      this.index = Index.empty(this.projectRoot, projectName);
+      raw = fs.readFileSync(this.manifestPath, 'utf8');
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.report(code === 'ENOENT' ? 'missing' : 'unreadable', message);
+      return;
     }
-    this.onReload(this.index);
+
+    try {
+      const manifest: unknown = JSON.parse(raw);
+      if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) {
+        throw new Error('Expected a dbt manifest object.');
+      }
+      const { nodes, sources, macros } = manifest as Record<string, unknown>;
+      if (
+        [nodes, sources, macros].some(
+          (group) => group === null || typeof group !== 'object' || Array.isArray(group),
+        )
+      ) {
+        throw new Error('Expected a dbt manifest with nodes, sources, and macros.');
+      }
+      this.index = Index.build(manifest, this.projectRoot, readProjectName(this.projectRoot));
+      this.lastLoadedAt = Date.now();
+    } catch (error) {
+      this.report('invalid', (error as Error).message);
+      return;
+    }
+    this.report('loaded');
   }
 
-  hasManifest(): boolean {
-    return fs.existsSync(this.manifestPath);
+  private report(state: ManifestStatus['state'], detail?: string): void {
+    this.onReload(
+      {
+        state,
+        projectRoot: this.projectRoot,
+        path: this.manifestPath,
+        lastLoadedAt: this.lastLoadedAt,
+        detail,
+      },
+      this.index,
+    );
   }
 
   dispose(): void {
     clearTimeout(this.debounce);
+    this.closeWatcher();
+  }
+
+  private closeWatcher(): void {
     this.watcher?.close();
+    this.watcher = undefined;
   }
 }
 

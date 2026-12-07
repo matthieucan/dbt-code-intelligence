@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
-import { Index } from '../manifest';
+import { Index, ManifestStatus, ManifestWatcher } from '../manifest';
 
 const manifest = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../../../examples/jaffle/target/manifest.json'), 'utf8'),
@@ -60,5 +61,59 @@ describe('Index.build', () => {
     const e = Index.empty('/proj', 'jaffle_shop');
     expect(e.allModels()).toEqual([]);
     expect(e.getModel('jaffle_shop', 'customers')).toBeUndefined();
+  });
+});
+
+describe('ManifestWatcher', () => {
+  it('distinguishes load failures and keeps serving the last successful index until recovery', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dbt-manifest-'));
+    const artifact = path.join(root, 'manifest.json');
+    const loads: { status: ManifestStatus; index: Index | undefined }[] = [];
+    const watcher = new ManifestWatcher(root, 'manifest.json', (status, index) => {
+      loads.push({ status, index });
+    });
+
+    try {
+      watcher.start();
+      expect(loads.pop()).toMatchObject({ status: { state: 'missing', path: artifact } });
+
+      fs.writeFileSync(artifact, '{}');
+      watcher.reload();
+      expect(loads.pop()).toMatchObject({ status: { state: 'invalid' }, index: undefined });
+
+      fs.writeFileSync(artifact, JSON.stringify(manifest));
+      watcher.reload();
+      const loaded = loads.pop()!;
+      expect(loaded.status.state).toBe('loaded');
+      expect(loaded.status.lastLoadedAt).toEqual(expect.any(Number));
+      expect(loaded.index?.getModel('jaffle_shop', 'customers')?.name).toBe('customers');
+
+      fs.writeFileSync(artifact, '{');
+      watcher.reload();
+      const invalid = loads.pop()!;
+      expect(invalid.status.state).toBe('invalid');
+      expect(invalid.status.lastLoadedAt).toBe(loaded.status.lastLoadedAt);
+      expect(invalid.index).toBe(loaded.index);
+
+      fs.unlinkSync(artifact);
+      watcher.reload();
+      expect(loads.pop()?.status.state).toBe('missing');
+
+      fs.mkdirSync(artifact);
+      watcher.reload();
+      const unreadable = loads.pop()!;
+      expect(unreadable.status.state).toBe('unreadable');
+      expect(unreadable.index).toBe(loaded.index);
+
+      fs.rmdirSync(artifact);
+      fs.writeFileSync(artifact, JSON.stringify({ nodes: {}, sources: {}, macros: {} }));
+      watcher.reload();
+      const recovered = loads.pop()!;
+      expect(recovered.status.state).toBe('loaded');
+      expect(recovered.index?.getModel('jaffle_shop', 'customers')).toBeUndefined();
+    } finally {
+      watcher.dispose();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

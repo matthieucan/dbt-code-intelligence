@@ -7,7 +7,7 @@ import {
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { fileURLToPath } from 'url';
-import { findProjectRoot, Index, ManifestWatcher } from './manifest';
+import { findProjectRoot, Index, ManifestStatus, ManifestWatcher } from './manifest';
 import { provideCompletions } from './completions';
 import { closerNeedingSpace } from './parse';
 import { provideDefinition } from './definition';
@@ -21,7 +21,7 @@ const documents = new TextDocuments(TextDocument);
 
 let index: Index | undefined;
 let watcher: ManifestWatcher | undefined;
-let manifestWasPresent = true;
+let manifestStatus: ManifestStatus | null = null;
 
 connection.onInitialize((params: InitializeParams) => {
   const folders = (params.workspaceFolders ?? []).map((f) => fileURLToPath(f.uri));
@@ -31,9 +31,10 @@ connection.onInitialize((params: InitializeParams) => {
   const projectRoot = findProjectRoot(folders);
   if (projectRoot) {
     connection.console.info(`dbt: project root ${projectRoot}, manifest ${manifestPath}`);
-    watcher = new ManifestWatcher(projectRoot, manifestPath, (idx) => {
+    watcher = new ManifestWatcher(projectRoot, manifestPath, (status, idx) => {
+      manifestStatus = status;
       index = idx;
-      onManifestReload();
+      onManifestReload(status);
     });
   } else {
     connection.console.warn(
@@ -56,27 +57,21 @@ connection.onInitialize((params: InitializeParams) => {
 
 connection.onInitialized(() => watcher?.start());
 
-function onManifestReload(): void {
-  // Missing-manifest workspace warning (once per absence transition).
-  const present = watcher?.hasManifest() ?? false;
-  if (!present && manifestWasPresent) {
-    connection.window.showWarningMessage(
-      'dbt: manifest.json not found. Run `dbt compile` to enable code intelligence.',
-    );
-  }
-  manifestWasPresent = present;
+connection.onShutdown(() => watcher?.dispose());
+connection.onRequest('dbt/manifestStatus', () => manifestStatus);
+connection.onRequest('dbt/reloadManifest', () => watcher?.reload());
+
+function onManifestReload(status: ManifestStatus): void {
   connection.console.info(
-    `dbt: manifest ${present ? 'loaded' : 'absent'} — ${index?.allModels().length ?? 0} models, ${
-      index?.allSources().length ?? 0
-    } sources, ${index?.allMacros().length ?? 0} macros.`,
+    `dbt: manifest ${status.state}: ${status.path}${status.detail ? ` — ${status.detail}` : ''}`,
   );
-  // Re-run diagnostics for all open documents.
   for (const doc of documents.all()) refreshDiagnostics(doc);
-  connection.sendNotification('dbt/manifestReloaded');
+  connection.sendNotification('dbt/manifestReloaded', status);
 }
 
 function refreshDiagnostics(doc: TextDocument): void {
-  const diagnostics = index ? computeDiagnostics(index, doc) : [];
+  const diagnostics =
+    index && manifestStatus?.state === 'loaded' ? computeDiagnostics(index, doc) : [];
   connection.sendDiagnostics({ uri: doc.uri, diagnostics });
 }
 

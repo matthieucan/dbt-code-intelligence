@@ -7,6 +7,7 @@ import {
   TransportKind,
 } from 'vscode-languageclient/node';
 import { ModelInfoController } from './modelViews';
+import type { ManifestStatus } from '../../server/src/manifest';
 
 let client: LanguageClient;
 
@@ -50,11 +51,33 @@ export function activate(context: vscode.ExtensionContext) {
       terminal.show();
       terminal.sendText(command);
     }),
+    vscode.commands.registerCommand('dbt.retryManifest', () =>
+      client.sendRequest('dbt/reloadManifest'),
+    ),
+    vscode.commands.registerCommand('dbt.showManifestDetails', () => client.outputChannel.show()),
+    vscode.commands.registerCommand('dbt.parseManifest', (projectRoot: string) => {
+      if (!vscode.workspace.isTrusted) {
+        return vscode.window.showWarningMessage(
+          'Trust this workspace before running dbt commands.',
+        );
+      }
+      const terminal = vscode.window.createTerminal({ name: 'dbt parse', cwd: projectRoot });
+      terminal.show();
+      terminal.sendText('dbt parse');
+    }),
     vscode.window.onDidChangeActiveTextEditor(() => controller.refresh()),
   );
 
-  client.start().then(() => {
-    client.onNotification('dbt/manifestReloaded', () => controller.refresh());
+  client.start().then(async () => {
+    context.subscriptions.push(
+      client.onNotification('dbt/manifestReloaded', (status: ManifestStatus) => {
+        controller.setManifestStatus(status);
+        controller.refresh();
+      }),
+    );
+    controller.setManifestStatus(
+      await client.sendRequest<ManifestStatus | null>('dbt/manifestStatus'),
+    );
     controller.refresh();
   });
 }

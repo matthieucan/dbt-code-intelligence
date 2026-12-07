@@ -1,5 +1,7 @@
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { LanguageClient } from 'vscode-languageclient/node';
+import type { ManifestStatus } from '../../server/src/manifest';
 
 interface ModelInfo {
   name: string;
@@ -58,23 +60,108 @@ class SectionProvider implements vscode.TreeDataProvider<Node> {
   }
 }
 
-/** Renders the configured dbt project actions as clickable buttons, always visible. */
-class ProjectActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
+/** Project manifest health and commands, independent of the active editor. */
+class ProjectActionsProvider
+  implements vscode.TreeDataProvider<vscode.TreeItem>, vscode.Disposable
+{
+  private status: ManifestStatus | null | undefined;
+  private readonly emitter = new vscode.EventEmitter<void>();
+  readonly onDidChangeTreeData = this.emitter.event;
+
+  setStatus(status: ManifestStatus | null): void {
+    this.status = status;
+    this.emitter.fire();
+  }
+
+  dispose(): void {
+    this.emitter.dispose();
+  }
   getTreeItem(item: vscode.TreeItem): vscode.TreeItem {
     return item;
   }
 
-  getChildren(): vscode.TreeItem[] {
+  getChildren(parent?: vscode.TreeItem): vscode.TreeItem[] {
+    if (parent) return this.status ? this.recoveryActions(this.status) : [];
     const actions =
       vscode.workspace
         .getConfiguration('dbt')
         .get<{ label: string; command: string }[]>('projectActions') ?? [];
-    return actions.map((a) => {
-      const item = new vscode.TreeItem(a.label);
-      item.iconPath = new vscode.ThemeIcon('play');
-      item.command = { command: 'dbt.runAction', title: a.label, arguments: [a.command] };
+    return [
+      this.statusItem(),
+      ...actions.map((a) => {
+        const item = new vscode.TreeItem(a.label);
+        item.iconPath = new vscode.ThemeIcon('play');
+        item.command = { command: 'dbt.runAction', title: a.label, arguments: [a.command] };
+        return item;
+      }),
+    ];
+  }
+
+  private statusItem(): vscode.TreeItem {
+    const status = this.status;
+    if (!status) {
+      return new vscode.TreeItem(
+        status === null ? 'No dbt project found' : 'Checking dbt manifest…',
+      );
+    }
+
+    const labels = {
+      loaded: 'Manifest loaded',
+      missing: 'Manifest missing',
+      invalid: 'Manifest invalid',
+      unreadable: 'Manifest unreadable',
+    };
+    const loaded = status.state === 'loaded';
+    const item = new vscode.TreeItem(
+      labels[status.state],
+      loaded ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.Expanded,
+    );
+    item.id = 'dbt.manifestStatus';
+    item.iconPath = new vscode.ThemeIcon(loaded ? 'check' : 'warning');
+    const time =
+      status.lastLoadedAt !== undefined
+        ? new Date(status.lastLoadedAt).toLocaleTimeString(undefined, {
+            hour: 'numeric',
+            minute: '2-digit',
+          })
+        : undefined;
+    const relativePath = path.relative(status.projectRoot, status.path);
+    const detail = loaded
+      ? `${relativePath} · loaded at ${time}`
+      : time
+        ? `Using last good manifest from ${time}`
+        : 'Code intelligence unavailable';
+    item.description = detail;
+    item.tooltip = [
+      labels[status.state],
+      `Project: ${status.projectRoot}`,
+      status.path,
+      detail,
+      status.detail,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return item;
+  }
+
+  private recoveryActions(status: ManifestStatus): vscode.TreeItem[] {
+    const action = (label: string, command: string, ...args: unknown[]) => {
+      const item = new vscode.TreeItem(label);
+      item.command = { command, title: label, arguments: args };
       return item;
-    });
+    };
+    if (status.state === 'loaded') {
+      return [action('Refresh manifest', 'dbt.parseManifest', status.projectRoot)];
+    }
+
+    const retry = action('Retry load', 'dbt.retryManifest');
+    if (status.state === 'missing') {
+      return [action('Generate manifest', 'dbt.parseManifest', status.projectRoot), retry];
+    }
+    const details = action('Show details', 'dbt.showManifestDetails');
+    return status.state === 'invalid'
+      ? [action('Open manifest', 'vscode.open', vscode.Uri.file(status.path)), retry, details]
+      : [retry, details];
   }
 }
 
@@ -173,12 +260,14 @@ const SECTIONS: { id: string; build: (info: ModelInfo) => Node[] }[] = [
 export class ModelInfoController {
   static readonly focusViewId = 'dbt.model';
   private readonly providers: { setInfo(info: ModelInfo | null): void }[] = [];
+  private readonly project = new ProjectActionsProvider();
 
   constructor(private readonly client: LanguageClient) {}
 
   register(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
-      vscode.window.registerTreeDataProvider('dbt.projectActions', new ProjectActionsProvider()),
+      this.project,
+      vscode.window.registerTreeDataProvider('dbt.projectActions', this.project),
     );
     const actions = new ActionsProvider();
     this.providers.push(actions);
@@ -188,6 +277,10 @@ export class ModelInfoController {
       this.providers.push(p);
       context.subscriptions.push(vscode.window.registerTreeDataProvider(s.id, p));
     }
+  }
+
+  setManifestStatus(status: ManifestStatus | null): void {
+    this.project.setStatus(status);
   }
 
   /** Query the server for the active editor's model and push it to every section. */

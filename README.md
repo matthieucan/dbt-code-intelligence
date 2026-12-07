@@ -32,7 +32,11 @@ Multiple dbt extensions already exist. Here's how dbt-code-intelligence compares
 
 ## Setup
 
-The extension activates in any workspace containing a `dbt_project.yml`. It reads `target/manifest.json`, so run `dbt compile` (or any dbt command that writes the manifest) to populate intelligence.
+The extension activates in any workspace containing a `dbt_project.yml`. The sidebar's **Project** view shows whether `target/manifest.json` is loaded, missing, invalid, or unreadable.
+
+Use **Generate manifest** or **Refresh manifest** to run `dbt parse` in the project directory (requires dbt on your terminal's PATH). **Retry load** rereads the file without running dbt. If you use a custom path, make sure dbt writes its manifest there.
+
+If a reload fails, the extension keeps the last good manifest for navigation and completions, but pauses broken-reference diagnostics until it loads a valid manifest again. Hover over the status for the full path and error details.
 
 | Setting            | Default                | Description                                                             |
 | ------------------ | ---------------------- | ----------------------------------------------------------------------- |
