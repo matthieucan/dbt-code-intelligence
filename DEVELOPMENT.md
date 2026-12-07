@@ -12,6 +12,13 @@ Press **F5** to launch an Extension Development Host. It opens the bundled sampl
 
 Architecture: a thin client (`client/`) hosts the webview and active-editor wiring; an LSP server (`server/`) owns the manifest index and all intelligence, making it portable to other editors.
 
+If you're working outside VS Code, use this to test:
+
+```bash
+npm run bundle
+code --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
+```
+
 ## Releasing
 
 Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml), triggered on pushing a `v*` tag.
