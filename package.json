@@ -96,6 +96,10 @@
             {
               "label": "Run tests",
               "command": "dbt test --select {model}"
+            },
+            {
+              "label": "Preview built model",
+              "command": "dbt show --inline \"select * from {{ ref('{model}') }}\" --limit 20"
             }
           ]
         }
