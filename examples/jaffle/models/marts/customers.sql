@@ -1,7 +1,6 @@
 -- Try it here:
---   * completion:  type  {{ ref(  and  {{ source(  and  {{ cents
+--   * completion: start typing a ref(), source(), or cents_to_dollars() call
 --   * go-to-def / hover:  put the cursor on a ref()/source() below
---   * diagnostics:  the last line references a model that does not exist
 with base as (
     select * from {{ ref('stg_customers') }}
 ),
@@ -15,10 +14,4 @@ select
     base.first_name,
     {{ cents_to_dollars('payments.amount') }} as amount_usd
 from base
-left join payments on true
-
--- The line below refs a model that isn't in the manifest, so it gets a red
--- squiggle. Delete it to clear the diagnostic. (Refs inside comments like this
--- one are correctly ignored.)
-union all
-select * from {{ ref('does_not_exist') }}
+left join payments on payments.payment_id = base.customer_id

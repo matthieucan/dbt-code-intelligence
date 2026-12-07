@@ -3,4 +3,4 @@ version: "1.0.0"
 profile: jaffle_shop
 model-paths: ["models"]
 macro-paths: ["macros"]
-target-path: "target"
+target-path: "target/runtime"

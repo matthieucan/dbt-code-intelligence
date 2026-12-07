@@ -3,6 +3,7 @@ version: 2
 sources:
   - name: stripe
     description: Raw Stripe payments.
+    schema: "{{ target.schema }}"
     tables:
       - name: payments
         columns:

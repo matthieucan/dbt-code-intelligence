@@ -3,7 +3,10 @@ version: 2
 models:
   - name: customers
     description: One row per customer.
+    config:
+      materialized: table
     columns:
       - name: customer_id
         description: Primary key.
+        data_tests: [not_null, unique]
       - name: first_name

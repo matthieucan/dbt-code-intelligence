@@ -8,7 +8,7 @@ npm test          # vitest
 npm run package   # -> .vsix
 ```
 
-Press **F5** to launch an Extension Development Host. It opens the bundled sample project (`examples/jaffle`, which ships a pre-compiled `target/manifest.json`) so you can try every feature immediately: open `models/marts/customers.sql` and type `{{ ref(`, hover a `source()`, open the **dbt** tab in the bottom panel, etc. The server logs project/manifest status to the **dbt Code Intelligence** output channel (View → Output).
+Press **F5** to launch an Extension Development Host. It opens the bundled sample project (`examples/jaffle`), which ships a `target/manifest.json` so you can try the static features without dbt. Open `models/marts/customers.sql`, try completing a `ref()` call, hover over a `source()`, or open the **dbt** sidebar. The server logs project/manifest status to the **dbt Code Intelligence** output channel (View → Output).
 
 Architecture: a thin client (`client/`) hosts the webview and active-editor wiring; an LSP server (`server/`) owns the manifest index and all intelligence, making it portable to other editors.
 
@@ -17,6 +17,28 @@ If you're working outside VS Code, use this to test:
 ```bash
 npm run bundle
 code --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
+```
+
+## Run the Jaffle example
+
+With [uv](https://docs.astral.sh/uv/) installed, run:
+
+```bash
+cd examples/jaffle
+uv run --locked dbt build
+uv run --locked dbt show --inline "select * from {{ ref('customers') }}" --limit 20
+```
+
+The local profile uses DuckDB with three seeded payments; no warehouse account or
+credentials are needed. Build artifacts go to `target/runtime/` without replacing
+the bundled manifest. To use the generated manifest in the extension, set
+`dbt.manifestPath` to `target/runtime/manifest.json` in the example workspace.
+
+To try **Preview built model** from the sidebar, launch a fresh VS Code window
+from the repository root with the example's `dbt` on its `PATH`:
+
+```bash
+uv run --project examples/jaffle --locked code --transient --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
 ```
 
 ## Releasing

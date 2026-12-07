@@ -1,0 +1,5 @@
+/.user.yml
+/.venv/
+/logs/
+/target/*
+!/target/manifest.json
