@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "node build-large-project.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

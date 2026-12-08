@@ -7,13 +7,16 @@ import { fileURLToPath } from 'node:url';
 const [size = 'compat', ...extra] = process.argv.slice(2);
 const counts = new Map([
   ['compat', 24],
+  ['demo', 512],
   ['1000', 1000],
   ['5000', 5000],
   ['10000', 10000],
 ]);
 const count = counts.get(size);
 if (count === undefined || extra.length) {
-  process.stderr.write('Usage: node examples/generate-dbt-fixture.mjs [compat|1000|5000|10000]\n');
+  process.stderr.write(
+    'Usage: node examples/generate-dbt-fixture.mjs [compat|demo|1000|5000|10000]\n',
+  );
   process.exit(1);
 }
 
@@ -48,14 +51,17 @@ write(
       threads: 1
 `,
 );
-write('packages.yml', 'packages:\n  - local: vendor/fixture_pkg\n');
-write('vendor/fixture_pkg/dbt_project.yml', "name: fixture_pkg\nversion: '1.0'\n");
-write('vendor/fixture_pkg/models/shared_orders.sql', 'select 1 as id\n');
-write('models/orders_v1.sql', 'select 1 as id\n');
-write('models/orders_v2.sql', 'select 2 as id\n');
-write(
-  'models/properties.yml',
-  `version: 2
+if (size === 'demo') {
+  write('models/overview.sql', 'select 1 as id\n');
+} else {
+  write('packages.yml', 'packages:\n  - local: vendor/fixture_pkg\n');
+  write('vendor/fixture_pkg/dbt_project.yml', "name: fixture_pkg\nversion: '1.0'\n");
+  write('vendor/fixture_pkg/models/shared_orders.sql', 'select 1 as id\n');
+  write('models/orders_v1.sql', 'select 1 as id\n');
+  write('models/orders_v2.sql', 'select 2 as id\n');
+  write(
+    'models/properties.yml',
+    `version: 2
 models:
   - name: orders
     latest_version: 2
@@ -71,15 +77,16 @@ sources:
     tables:
       - name: payments
 `,
-);
-write(
-  'models/overview.sql',
-  `select id from {{ ref('orders', version=1) }}
+  );
+  write(
+    'models/overview.sql',
+    `select id from {{ ref('orders', version=1) }}
 union all select id from {{ ref('orders') }}
 union all select id from {{ ref('fixture_pkg', 'shared_orders') }}
 union all select id from {{ source('raw', 'payments') }}
 `,
-);
+  );
+}
 
 const name = (i) => `model_${String(i).padStart(5, '0')}`;
 for (let i = 0; i < count; i++) {
@@ -98,11 +105,15 @@ if (size !== 'compat') {
       const model = name(count - 1 - i);
       return `-- Select a branch from ${model}\nselect id\nfrom {{ ref('${model}') }}\n`;
     });
-    write(`models/${file}.sql`, selects.join('\nunion all\n\n'));
+    const intro =
+      size === 'demo'
+        ? '-- Try completion or hover inside a ref(), then follow a parent in the dbt sidebar.\n\n'
+        : '';
+    write(`models/${file}.sql`, intro + selects.join('\nunion all\n\n'));
   }
 }
 
-for (const command of ['deps', 'parse']) {
+for (const command of size === 'demo' ? ['parse'] : ['deps', 'parse']) {
   const result = spawnSync(
     'uv',
     ['run', '--project', jaffle, '--locked', 'dbt', command, '--profiles-dir', '.'],

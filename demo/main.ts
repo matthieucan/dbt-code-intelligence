@@ -28,10 +28,21 @@ import serverUrl from '../dist/server-web.js?url';
 import sidebarIconUrl from '../media/dbt-sparkles.svg?url';
 import extensionIconUrl from '../media/dbt-sparkles.png?url';
 import extensionManifest from '../package.json';
+import largeProjectUrl from './generated/large-project.json?url';
 
 const workbench = document.getElementById('workbench')!;
 const loading = document.getElementById('loading')!;
-const workspace = URI.file('/jaffle');
+const largeProject = new URLSearchParams(location.search).get('project') === 'large';
+const workspace = URI.file(largeProject ? '/large-project' : '/jaffle');
+const projectName = largeProject ? 'Large project' : 'Jaffle Shop';
+
+if (largeProject) {
+  const link = document.querySelector<HTMLAnchorElement>('#switch-project')!;
+  link.href = './';
+  link.textContent = 'Back to Jaffle Shop';
+  loading.textContent = 'Loading the large dbt project…';
+  document.title = 'dbt Code Intelligence — Large project';
+}
 
 const workerUrls: Partial<Record<string, string>> = {
   editorWorkerService: editorWorker,
@@ -55,10 +66,18 @@ const fixtureFiles = import.meta.glob<string>(
   { query: '?raw', import: 'default', eager: true },
 );
 
+async function loadLargeProject(): Promise<[string, string][]> {
+  const response = await fetch(largeProjectUrl);
+  if (!response.ok) throw new Error(`Could not download large project (${response.status})`);
+  return response.json();
+}
+
 async function startWorkbench() {
   // CodinGame's default file provider is a writable, page-local memory filesystem.
-  for (const [source, contents] of Object.entries(fixtureFiles)) {
-    await initFile(URI.joinPath(workspace, source.slice(fixturePrefix.length)), contents);
+  const files = largeProject ? await loadLargeProject() : Object.entries(fixtureFiles);
+  for (const [source, contents] of files) {
+    const path = largeProject ? source : source.slice(fixturePrefix.length);
+    await initFile(URI.joinPath(workspace, path), contents);
   }
 
   const extension = registerExtension(
@@ -110,7 +129,14 @@ async function startWorkbench() {
         webviewContentExternalBaseUrlTemplate: '',
       },
       defaultLayout: {
-        editors: [{ uri: URI.joinPath(workspace, 'models/marts/customers.sql') }],
+        editors: [
+          {
+            uri: URI.joinPath(
+              workspace,
+              largeProject ? 'models/wide_report.sql' : 'models/marts/customers.sql',
+            ),
+          },
+        ],
         views: [{ id: 'dbt.projectActions' }],
         force: true,
       },
@@ -123,6 +149,6 @@ startWorkbench().then(
   () => loading.remove(),
   (error: unknown) => {
     console.error('Unable to open the dbt Code Intelligence demo:', error);
-    loading.textContent = 'Could not open the Jaffle Shop demo. Reload the page to try again.';
+    loading.textContent = `Could not open ${projectName}. Reload the page to try again.`;
   },
 );

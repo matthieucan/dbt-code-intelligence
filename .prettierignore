@@ -1,5 +1,6 @@
 dist/
 out/
+demo/generated/
 node_modules/
 package-lock.json
 examples/*

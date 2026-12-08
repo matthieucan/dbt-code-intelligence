@@ -7,21 +7,44 @@
     <link rel="icon" href="../media/dbt-sparkles.png" />
     <style>
       html,
-      body,
-      #workbench {
+      body {
         margin: 0;
-        width: 100%;
         height: 100%;
         overflow: hidden;
       }
 
       body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
         background: #1e1e1e;
         color: #eee;
       }
 
+      #project-nav {
+        padding: 0.4rem 0.8rem;
+        background: #252526;
+        border-bottom: 1px solid #444;
+        font:
+          0.875rem system-ui,
+          sans-serif;
+      }
+
+      #switch-project {
+        color: #9dcfff;
+      }
+
+      #demo {
+        position: relative;
+        min-width: 0;
+      }
+
+      #workbench {
+        width: 100%;
+        height: 100%;
+      }
+
       #loading {
-        position: fixed;
+        position: absolute;
         inset: 0;
         display: grid;
         place-content: center;
@@ -34,8 +57,13 @@
     </style>
   </head>
   <body>
-    <div id="workbench"></div>
-    <p id="loading" role="status">Loading the Jaffle Shop workspace…</p>
+    <nav id="project-nav" aria-label="Demo workspace">
+      <a id="switch-project" href="?project=large">Try the large project (500+ models)</a>
+    </nav>
+    <main id="demo">
+      <div id="workbench"></div>
+      <p id="loading" role="status">Loading the Jaffle Shop workspace…</p>
+    </main>
     <noscript>Enable JavaScript to open the dbt Code Intelligence demo.</noscript>
     <script type="module" src="./main.ts"></script>
   </body>

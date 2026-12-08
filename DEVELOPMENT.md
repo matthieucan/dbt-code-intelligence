@@ -21,7 +21,8 @@ code --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
 
 ## Browser playground
 
-Build and serve the playground (Node.js 22.12 or later):
+Build and serve the playground (Node.js 22.12 or later and
+[uv](https://docs.astral.sh/uv/)):
 
 ```bash
 npm ci
@@ -31,6 +32,10 @@ npm run demo:serve
 ```
 
 Open `http://127.0.0.1:4173`. The demo starts on `models/marts/customers.sql` with the dbt sidebar open. Trigger suggestions inside `ref()`, press F12 on `stg_customers` to jump to its definition, or save a misspelled reference to see a diagnostic in Problems.
+
+Choose **Try the large project (500+ models)** to open `models/wide_report.sql`.
+The demo build uses `dbt parse` to generate this workspace as a separate asset.
+The browser downloads it only in large-project mode; users don't need dbt.
 
 ## Run the Jaffle example
 

@@ -4,3 +4,4 @@ out/
 *.vsix
 .env
 /examples/generated/
+/demo/generated/
