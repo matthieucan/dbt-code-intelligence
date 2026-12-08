@@ -1,4 +1,23 @@
-# Generated dbt projects
+# dbt examples
+
+## Jaffle Shop
+
+The browser playground opens `jaffle/models/marts/fct_orders.sql`. Follow its
+parents through staged orders, line items, products, and payments. Its children
+lead to daily revenue, product performance, and customer lifetime value. The
+project includes CSV seeds, source definitions, macros, tests, and two exposures.
+
+After changing Jaffle Shop, run this from the repository root with
+[uv](https://docs.astral.sh/uv/) installed:
+
+```bash
+uv run --project examples/jaffle --locked python examples/jaffle/refresh_manifest.py
+```
+
+CI checks that `jaffle/target/manifest.json` matches the project. The browser
+uses this compact manifest and doesn't run dbt.
+
+## Generated dbt projects
 
 The fixture generator uses the same locked dbt Core and DuckDB versions as Jaffle
 Shop. It installs a local fixture package and runs `dbt parse`; it doesn't build
@@ -8,7 +27,7 @@ tables or need a warehouse. Each run prints a fresh project directory under
 Install [uv](https://docs.astral.sh/uv/) and run the commands below from the
 repository root.
 
-## Compatibility tests
+### Compatibility tests
 
 Run the compatibility tests against a real dbt manifest, as CI does:
 
@@ -21,7 +40,7 @@ The fixture includes versioned models, a package, a source, and a column test.
 Open `models/overview.sql` to inspect their lineage. Plain `npm test` still works
 without dbt or Python.
 
-## Manual performance QA
+### Manual performance QA
 
 Use `1000`, `5000`, or `10000` instead of `compat`:
 

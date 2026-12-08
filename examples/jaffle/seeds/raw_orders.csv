@@ -1,0 +1,6 @@
+order_id,customer_id,ordered_at,status
+101,1,2025-03-01,completed
+102,2,2025-03-01,completed
+103,1,2025-03-02,completed
+104,3,2025-03-02,cancelled
+105,3,2025-03-03,completed

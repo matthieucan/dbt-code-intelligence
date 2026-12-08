@@ -6,9 +6,7 @@ import { Index } from '../manifest';
 import { computeDiagnostics } from '../diagnostics';
 import { computeSymbols } from '../symbols';
 
-const manifest = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '../../../examples/jaffle/target/manifest.json'), 'utf8'),
-);
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.fixture.json'), 'utf8'));
 const idx = Index.build(manifest, 'file:///proj', 'jaffle_shop');
 const doc = (text: string) => TextDocument.create('file:///proj/models/x.sql', 'sql', 1, text);
 

@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order with items, payment attempts, and net revenue after refunds.
+    config:
+      materialized: table
+      tags: [finance]
+    columns:
+      - name: order_id
+        description: Primary key for an order.
+        data_tests: [not_null, unique]
+      - name: customer_id
+        description: The customer who placed the order.
+      - name: order_date
+        description: Calendar date when the order was placed.
+      - name: status
+        description: Whether the order was completed or cancelled.
+      - name: item_count
+        description: Total units on the order.
+      - name: order_total
+        description: Original order subtotal in dollars, before refunds.
+      - name: net_revenue
+        description: Captured payments minus refunds in dollars.
+      - name: payment_attempts
+        description: All payment attempts, including failed ones.

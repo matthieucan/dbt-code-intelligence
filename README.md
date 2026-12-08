@@ -14,7 +14,7 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 
 ## Try it in a browser
 
-The [browser playground](https://matthieucan.github.io/dbt-code-intelligence/) opens Jaffle Shop in a VS Code web workbench with the extension already running. The workbench and language server run in the browser: no sign-in, extension install, dbt, or warehouse needed. Try `ref()` completion, hover over a source, or follow a parent in the dbt sidebar. Edits are temporary; reloading the page restores the bundled example.
+The [browser playground](https://matthieucan.github.io/dbt-code-intelligence/) opens Jaffle Shop in a VS Code web workbench with the extension already running. Start at `fct_orders.sql` and follow orders, products, and payments through to daily revenue and customer lifetime value. Try `ref()` completion, hover over a model, or follow a parent or child in the dbt sidebar. No sign-in, extension install, dbt, or warehouse needed. Reloading restores the bundled project.
 
 The playground shows the same dbt action buttons as desktop VS Code. Actions that run dbt, regenerate the manifest, or preview a built model show a warning instead of running a shell command. **Reload manifest** still rereads the bundled file without dbt.
 

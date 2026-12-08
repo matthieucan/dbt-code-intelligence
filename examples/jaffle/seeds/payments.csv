@@ -1,4 +1,8 @@
-payment_id,amount
-1,1250
-2,499
-3,2075
+payment_id,order_id,payment_method,status,amount
+1,101,card,captured,1500
+2,102,gift_card,captured,500
+3,102,card,captured,400
+4,103,card,captured,1600
+5,103,card,refunded,400
+6,104,card,failed,700
+7,105,cash,captured,1100

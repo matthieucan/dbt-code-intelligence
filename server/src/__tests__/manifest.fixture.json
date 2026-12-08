@@ -1,0 +1,84 @@
+{
+  "metadata": { "project_name": "jaffle_shop" },
+  "nodes": {
+    "model.jaffle_shop.customers": {
+      "resource_type": "model",
+      "name": "customers",
+      "package_name": "jaffle_shop",
+      "original_file_path": "models/marts/customers.sql",
+      "patch_path": "jaffle_shop://models/marts/customers.yml",
+      "description": "One row per customer.",
+      "config": { "materialized": "table", "tags": ["marts"] },
+      "columns": {
+        "customer_id": { "name": "customer_id", "description": "Primary key." },
+        "first_name": { "name": "first_name", "description": "" }
+      },
+      "depends_on": {
+        "macros": ["macro.jaffle_shop.cents_to_dollars"],
+        "nodes": ["model.jaffle_shop.stg_customers", "source.jaffle_shop.stripe.payments"]
+      }
+    },
+    "model.jaffle_shop.stg_customers": {
+      "resource_type": "model",
+      "name": "stg_customers",
+      "package_name": "jaffle_shop",
+      "original_file_path": "models/staging/stg_customers.sql",
+      "patch_path": "jaffle_shop://models/staging/stg_customers.yml",
+      "description": "Staged customers.",
+      "config": { "materialized": "view" },
+      "columns": {},
+      "depends_on": { "macros": [], "nodes": ["source.jaffle_shop.stripe.payments"] }
+    },
+    "model.dbt_utils.shared_model": {
+      "resource_type": "model",
+      "name": "shared_model",
+      "package_name": "dbt_utils",
+      "original_file_path": "models/shared_model.sql",
+      "description": "A model from another package.",
+      "config": { "materialized": "view" },
+      "columns": {},
+      "depends_on": { "macros": [], "nodes": [] }
+    },
+    "test.jaffle_shop.not_null_customers_customer_id.abc123": {
+      "resource_type": "test",
+      "name": "not_null_customers_customer_id",
+      "column_name": "customer_id",
+      "attached_node": "model.jaffle_shop.customers",
+      "test_metadata": { "name": "not_null" },
+      "depends_on": { "macros": [], "nodes": ["model.jaffle_shop.customers"] }
+    },
+    "test.jaffle_shop.unique_customers_customer_id.def456": {
+      "resource_type": "test",
+      "name": "unique_customers_customer_id",
+      "column_name": "customer_id",
+      "test_metadata": { "name": "unique" },
+      "depends_on": { "macros": [], "nodes": ["model.jaffle_shop.customers"] }
+    }
+  },
+  "sources": {
+    "source.jaffle_shop.stripe.payments": {
+      "resource_type": "source",
+      "name": "payments",
+      "source_name": "stripe",
+      "package_name": "jaffle_shop",
+      "original_file_path": "models/staging/_sources.yml",
+      "description": "Raw Stripe payments.",
+      "columns": {
+        "payment_id": { "name": "payment_id", "description": "Payment PK." },
+        "amount": { "name": "amount", "description": "Amount in cents." }
+      }
+    }
+  },
+  "macros": {
+    "macro.jaffle_shop.cents_to_dollars": {
+      "resource_type": "macro",
+      "name": "cents_to_dollars",
+      "package_name": "jaffle_shop",
+      "original_file_path": "macros/cents_to_dollars.sql",
+      "arguments": [
+        { "name": "column_name", "type": "string", "description": "Column holding cents." },
+        { "name": "scale", "type": "integer", "description": "Decimal places." }
+      ]
+    }
+  }
+}

@@ -49,7 +49,7 @@ window.MonacoEnvironment = {
 const fixturePrefix = '../examples/jaffle/';
 const fixtureFiles = import.meta.glob<string>(
   [
-    '../examples/jaffle/{macros,models,seeds}/**/*.{sql,yml,csv}',
+    '../examples/jaffle/{macros,models,seeds,tests}/**/*.{sql,yml,csv}',
     '../examples/jaffle/{dbt_project.yml,target/manifest.json}',
   ],
   { query: '?raw', import: 'default', eager: true },
@@ -110,7 +110,7 @@ async function startWorkbench() {
         webviewContentExternalBaseUrlTemplate: '',
       },
       defaultLayout: {
-        editors: [{ uri: URI.joinPath(workspace, 'models/marts/customers.sql') }],
+        editors: [{ uri: URI.joinPath(workspace, 'models/marts/fct_orders.sql') }],
         views: [{ id: 'dbt.projectActions' }],
         force: true,
       },

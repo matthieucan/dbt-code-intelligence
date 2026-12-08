@@ -1,11 +1,30 @@
 version: 2
 
 sources:
+  - name: shop
+    description: Raw customer, order, and catalog data.
+    schema: "{{ target.schema }}"
+    tables:
+      - name: customers
+        identifier: raw_customers
+        description: Customer accounts from the storefront.
+      - name: orders
+        identifier: raw_orders
+        description: Orders with their original status and date.
+      - name: order_items
+        identifier: raw_order_items
+        description: One raw line item per purchased product.
+      - name: products
+        identifier: raw_products
+        description: The shop's product catalog.
   - name: stripe
-    description: Raw Stripe payments.
+    description: The payment ledger.
     schema: "{{ target.schema }}"
     tables:
       - name: payments
+        description: Captures, refunds, and failed payment attempts in cents.
         columns:
           - name: payment_id
+            description: Unique payment attempt identifier.
           - name: amount
+            description: Positive amount of the attempt, in cents.

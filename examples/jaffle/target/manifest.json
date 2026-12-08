@@ -1,81 +1,741 @@
 {
-  "metadata": { "project_name": "jaffle_shop" },
-  "nodes": {
-    "model.jaffle_shop.customers": {
-      "resource_type": "model",
-      "name": "customers",
+  "macros": {
+    "macro.jaffle_shop.cents_to_dollars": {
+      "arguments": [
+        {
+          "description": "A SQL expression returning cents.",
+          "name": "column_name",
+          "type": "string"
+        },
+        {
+          "description": "Decimal places, defaulting to two.",
+          "name": "scale",
+          "type": "integer"
+        }
+      ],
+      "description": "Convert a cents expression to decimal dollars.",
+      "name": "cents_to_dollars",
+      "original_file_path": "macros/cents_to_dollars.sql",
       "package_name": "jaffle_shop",
-      "original_file_path": "models/marts/customers.sql",
-      "patch_path": "jaffle_shop://models/marts/customers.yml",
-      "description": "One row per customer.",
-      "config": { "materialized": "table", "tags": ["marts"] },
-      "columns": {
-        "customer_id": { "name": "customer_id", "description": "Primary key." },
-        "first_name": { "name": "first_name", "description": "" }
-      },
-      "depends_on": { "macros": ["macro.jaffle_shop.cents_to_dollars"], "nodes": ["model.jaffle_shop.stg_customers", "source.jaffle_shop.stripe.payments"] }
+      "resource_type": "macro"
     },
-    "model.jaffle_shop.stg_customers": {
-      "resource_type": "model",
-      "name": "stg_customers",
+    "macro.jaffle_shop.signed_payment": {
+      "arguments": [
+        {
+          "description": "SQL expression returning the payment status.",
+          "name": "status_column",
+          "type": "string"
+        },
+        {
+          "description": "SQL expression returning the positive payment amount in cents.",
+          "name": "amount_column",
+          "type": "string"
+        }
+      ],
+      "description": "Return positive captures, negative refunds, and zero for failed attempts.",
+      "name": "signed_payment",
+      "original_file_path": "macros/signed_payment.sql",
       "package_name": "jaffle_shop",
-      "original_file_path": "models/staging/stg_customers.sql",
-      "patch_path": "jaffle_shop://models/staging/stg_customers.yml",
-      "description": "Staged customers.",
-      "config": { "materialized": "view" },
-      "columns": {},
-      "depends_on": { "macros": [], "nodes": ["source.jaffle_shop.stripe.payments"] }
-    },
-    "model.dbt_utils.shared_model": {
-      "resource_type": "model",
-      "name": "shared_model",
-      "package_name": "dbt_utils",
-      "original_file_path": "models/shared_model.sql",
-      "description": "A model from another package.",
-      "config": { "materialized": "view" },
-      "columns": {},
-      "depends_on": { "macros": [], "nodes": [] }
-    },
-    "test.jaffle_shop.not_null_customers_customer_id.abc123": {
-      "resource_type": "test",
-      "name": "not_null_customers_customer_id",
-      "column_name": "customer_id",
-      "attached_node": "model.jaffle_shop.customers",
-      "test_metadata": { "name": "not_null" },
-      "depends_on": { "macros": [], "nodes": ["model.jaffle_shop.customers"] }
-    },
-    "test.jaffle_shop.unique_customers_customer_id.def456": {
-      "resource_type": "test",
-      "name": "unique_customers_customer_id",
-      "column_name": "customer_id",
-      "test_metadata": { "name": "unique" },
-      "depends_on": { "macros": [], "nodes": ["model.jaffle_shop.customers"] }
+      "resource_type": "macro"
     }
   },
-  "sources": {
-    "source.jaffle_shop.stripe.payments": {
-      "resource_type": "source",
-      "name": "payments",
-      "source_name": "stripe",
-      "package_name": "jaffle_shop",
-      "original_file_path": "models/staging/_sources.yml",
-      "description": "Raw Stripe payments.",
+  "metadata": {
+    "project_name": "jaffle_shop"
+  },
+  "nodes": {
+    "model.jaffle_shop.customer_lifetime_value": {
       "columns": {
-        "payment_id": { "name": "payment_id", "description": "Payment PK." },
-        "amount": { "name": "amount", "description": "Amount in cents." }
+        "customer_id": {
+          "description": "",
+          "name": "customer_id"
+        },
+        "lifetime_value": {
+          "description": "Net revenue on all completed orders for this customer.",
+          "name": "lifetime_value"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.customers",
+          "model.jaffle_shop.int_customer_orders"
+        ]
+      },
+      "description": "Net lifetime spend for all customers, including those without a completed order.",
+      "name": "customer_lifetime_value",
+      "original_file_path": "models/marts/customer_lifetime_value.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/_analytics.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.customers": {
+      "columns": {
+        "customer_id": {
+          "description": "Primary key.",
+          "name": "customer_id"
+        },
+        "first_name": {
+          "description": "",
+          "name": "first_name"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_customers",
+          "model.jaffle_shop.int_customer_orders"
+        ]
+      },
+      "description": "One row per customer.",
+      "name": "customers",
+      "original_file_path": "models/marts/customers.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/customers.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.daily_revenue": {
+      "columns": {
+        "net_revenue": {
+          "description": "Captures less refunds for orders placed that day, in dollars.",
+          "name": "net_revenue"
+        },
+        "order_date": {
+          "description": "Day of the orders contributing to this row.",
+          "name": "order_date"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.fct_orders"
+        ]
+      },
+      "description": "Gross order totals and net revenue by order date for completed orders.",
+      "name": "daily_revenue",
+      "original_file_path": "models/marts/daily_revenue.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/_analytics.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.dim_products": {
+      "columns": {
+        "product_id": {
+          "description": "",
+          "name": "product_id"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_products"
+        ]
+      },
+      "description": "One row per product available in the shop's catalog.",
+      "name": "dim_products",
+      "original_file_path": "models/marts/dim_products.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/_analytics.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.fct_orders": {
+      "columns": {
+        "customer_id": {
+          "description": "The customer who placed the order.",
+          "name": "customer_id"
+        },
+        "item_count": {
+          "description": "Total units on the order.",
+          "name": "item_count"
+        },
+        "net_revenue": {
+          "description": "Captured payments minus refunds in dollars.",
+          "name": "net_revenue"
+        },
+        "order_date": {
+          "description": "Calendar date when the order was placed.",
+          "name": "order_date"
+        },
+        "order_id": {
+          "description": "Primary key for an order.",
+          "name": "order_id"
+        },
+        "order_total": {
+          "description": "Original order subtotal in dollars, before refunds.",
+          "name": "order_total"
+        },
+        "payment_attempts": {
+          "description": "All payment attempts, including failed ones.",
+          "name": "payment_attempts"
+        },
+        "status": {
+          "description": "Whether the order was completed or cancelled.",
+          "name": "status"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "tags": [
+          "finance"
+        ]
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_orders",
+          "model.jaffle_shop.int_order_items_by_order",
+          "model.jaffle_shop.int_payments_by_order"
+        ]
+      },
+      "description": "One row per order with items, payment attempts, and net revenue after refunds.",
+      "name": "fct_orders",
+      "original_file_path": "models/marts/fct_orders.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/fct_orders.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.int_customer_orders": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.fct_orders"
+        ]
+      },
+      "description": "Completed-order milestones and total net spend per ordering customer.",
+      "name": "int_customer_orders",
+      "original_file_path": "models/intermediate/int_customer_orders.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/intermediate/_intermediate.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.int_order_items": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_order_items",
+          "model.jaffle_shop.stg_products"
+        ]
+      },
+      "description": "Order lines enriched with product attributes and original line totals.",
+      "name": "int_order_items",
+      "original_file_path": "models/intermediate/int_order_items.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/intermediate/_intermediate.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.int_order_items_by_order": {
+      "columns": {
+        "order_id": {
+          "description": "The order matched to the order fact.",
+          "name": "order_id"
+        },
+        "order_total_cents": {
+          "description": "Sum of line totals before refunds, in cents.",
+          "name": "order_total_cents"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.int_order_items"
+        ]
+      },
+      "description": "One row per order with the original subtotal and number of items.",
+      "name": "int_order_items_by_order",
+      "original_file_path": "models/intermediate/int_order_items_by_order.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/intermediate/_intermediate.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.int_payments_by_order": {
+      "columns": {
+        "net_payment_cents": {
+          "description": "Captures minus refunds, in cents. Failed attempts contribute zero.",
+          "name": "net_payment_cents"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_payments"
+        ]
+      },
+      "description": "Payment attempts and net captured funds per order, after refunds.",
+      "name": "int_payments_by_order",
+      "original_file_path": "models/intermediate/int_payments_by_order.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/intermediate/_intermediate.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.payment_method_summary": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_payments"
+        ]
+      },
+      "description": "Payment attempts, refunds, and net captures by payment method.",
+      "name": "payment_method_summary",
+      "original_file_path": "models/marts/payment_method_summary.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/_analytics.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.product_performance": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.int_order_items",
+          "model.jaffle_shop.fct_orders",
+          "model.jaffle_shop.dim_products"
+        ]
+      },
+      "description": "Units and original sales value by product, including products with no sales.",
+      "name": "product_performance",
+      "original_file_path": "models/marts/product_performance.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/marts/_analytics.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.stg_customers": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "source.jaffle_shop.shop.customers",
+          "seed.jaffle_shop.raw_customers"
+        ]
+      },
+      "description": "Staged customers.",
+      "name": "stg_customers",
+      "original_file_path": "models/staging/stg_customers.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/staging/stg_customers.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.stg_order_items": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "source.jaffle_shop.shop.order_items",
+          "seed.jaffle_shop.raw_order_items"
+        ]
+      },
+      "description": "Line items with quantities and prices in cents.",
+      "name": "stg_order_items",
+      "original_file_path": "models/staging/stg_order_items.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/staging/_staging.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.stg_orders": {
+      "columns": {
+        "customer_id": {
+          "description": "",
+          "name": "customer_id"
+        },
+        "order_id": {
+          "description": "Unique order identifier from the storefront.",
+          "name": "order_id"
+        },
+        "status": {
+          "description": "",
+          "name": "status"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "source.jaffle_shop.shop.orders",
+          "seed.jaffle_shop.raw_orders"
+        ]
+      },
+      "description": "Clean order headers with a date and normalized column names.",
+      "name": "stg_orders",
+      "original_file_path": "models/staging/stg_orders.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/staging/_staging.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.stg_payments": {
+      "columns": {
+        "payment_id": {
+          "description": "",
+          "name": "payment_id"
+        },
+        "status": {
+          "description": "",
+          "name": "status"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "source.jaffle_shop.stripe.payments",
+          "seed.jaffle_shop.payments"
+        ]
+      },
+      "description": "Payment attempts with positive amounts in cents before status is applied.",
+      "name": "stg_payments",
+      "original_file_path": "models/staging/stg_payments.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/staging/_staging.yml",
+      "resource_type": "model"
+    },
+    "model.jaffle_shop.stg_products": {
+      "columns": {},
+      "config": {
+        "materialized": "view",
+        "tags": []
+      },
+      "depends_on": {
+        "nodes": [
+          "source.jaffle_shop.shop.products",
+          "seed.jaffle_shop.raw_products"
+        ]
+      },
+      "description": "Product names and menu categories from the storefront.",
+      "name": "stg_products",
+      "original_file_path": "models/staging/stg_products.sql",
+      "package_name": "jaffle_shop",
+      "patch_path": "jaffle_shop://models/staging/_staging.yml",
+      "resource_type": "model"
+    },
+    "test.jaffle_shop.accepted_values_stg_orders_status__completed__cancelled.0881a3f2d1": {
+      "attached_node": "model.jaffle_shop.stg_orders",
+      "column_name": "status",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_orders"
+        ]
+      },
+      "name": "accepted_values_stg_orders_status__completed__cancelled",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "accepted_values"
+      }
+    },
+    "test.jaffle_shop.accepted_values_stg_payments_status__captured__refunded__failed.2b82ec4062": {
+      "attached_node": "model.jaffle_shop.stg_payments",
+      "column_name": "status",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_payments"
+        ]
+      },
+      "name": "accepted_values_stg_payments_status__captured__refunded__failed",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "accepted_values"
+      }
+    },
+    "test.jaffle_shop.assert_order_revenue_bounds": {
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.fct_orders"
+        ]
+      },
+      "name": "assert_order_revenue_bounds",
+      "resource_type": "test",
+      "test_metadata": {}
+    },
+    "test.jaffle_shop.not_null_customers_customer_id.5c9bf9911d": {
+      "attached_node": "model.jaffle_shop.customers",
+      "column_name": "customer_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.customers"
+        ]
+      },
+      "name": "not_null_customers_customer_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.not_null_daily_revenue_order_date.3c69a0ce71": {
+      "attached_node": "model.jaffle_shop.daily_revenue",
+      "column_name": "order_date",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.daily_revenue"
+        ]
+      },
+      "name": "not_null_daily_revenue_order_date",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.not_null_dim_products_product_id.c8aba288d1": {
+      "attached_node": "model.jaffle_shop.dim_products",
+      "column_name": "product_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.dim_products"
+        ]
+      },
+      "name": "not_null_dim_products_product_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.not_null_fct_orders_order_id.4e687af8d0": {
+      "attached_node": "model.jaffle_shop.fct_orders",
+      "column_name": "order_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.fct_orders"
+        ]
+      },
+      "name": "not_null_fct_orders_order_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.not_null_stg_orders_order_id.81cfe2fe64": {
+      "attached_node": "model.jaffle_shop.stg_orders",
+      "column_name": "order_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_orders"
+        ]
+      },
+      "name": "not_null_stg_orders_order_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.not_null_stg_payments_payment_id.c19cc50075": {
+      "attached_node": "model.jaffle_shop.stg_payments",
+      "column_name": "payment_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_payments"
+        ]
+      },
+      "name": "not_null_stg_payments_payment_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "not_null"
+      }
+    },
+    "test.jaffle_shop.relationships_stg_orders_customer_id__customer_id__ref_stg_customers_.430bf21500": {
+      "attached_node": "model.jaffle_shop.stg_orders",
+      "column_name": "customer_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_customers",
+          "model.jaffle_shop.stg_orders"
+        ]
+      },
+      "name": "relationships_stg_orders_customer_id__customer_id__ref_stg_customers_",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "relationships"
+      }
+    },
+    "test.jaffle_shop.unique_customer_lifetime_value_customer_id.90786299e9": {
+      "attached_node": "model.jaffle_shop.customer_lifetime_value",
+      "column_name": "customer_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.customer_lifetime_value"
+        ]
+      },
+      "name": "unique_customer_lifetime_value_customer_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_customers_customer_id.c5af1ff4b1": {
+      "attached_node": "model.jaffle_shop.customers",
+      "column_name": "customer_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.customers"
+        ]
+      },
+      "name": "unique_customers_customer_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_daily_revenue_order_date.059107fd56": {
+      "attached_node": "model.jaffle_shop.daily_revenue",
+      "column_name": "order_date",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.daily_revenue"
+        ]
+      },
+      "name": "unique_daily_revenue_order_date",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_dim_products_product_id.ef7b2a9985": {
+      "attached_node": "model.jaffle_shop.dim_products",
+      "column_name": "product_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.dim_products"
+        ]
+      },
+      "name": "unique_dim_products_product_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_fct_orders_order_id.523ddb6ce5": {
+      "attached_node": "model.jaffle_shop.fct_orders",
+      "column_name": "order_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.fct_orders"
+        ]
+      },
+      "name": "unique_fct_orders_order_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_stg_orders_order_id.e3b841c71a": {
+      "attached_node": "model.jaffle_shop.stg_orders",
+      "column_name": "order_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_orders"
+        ]
+      },
+      "name": "unique_stg_orders_order_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
+      }
+    },
+    "test.jaffle_shop.unique_stg_payments_payment_id.3744510712": {
+      "attached_node": "model.jaffle_shop.stg_payments",
+      "column_name": "payment_id",
+      "depends_on": {
+        "nodes": [
+          "model.jaffle_shop.stg_payments"
+        ]
+      },
+      "name": "unique_stg_payments_payment_id",
+      "resource_type": "test",
+      "test_metadata": {
+        "name": "unique"
       }
     }
   },
-  "macros": {
-    "macro.jaffle_shop.cents_to_dollars": {
-      "resource_type": "macro",
-      "name": "cents_to_dollars",
+  "sources": {
+    "source.jaffle_shop.shop.customers": {
+      "columns": {},
+      "description": "Customer accounts from the storefront.",
+      "name": "customers",
+      "original_file_path": "models/staging/_sources.yml",
       "package_name": "jaffle_shop",
-      "original_file_path": "macros/cents_to_dollars.sql",
-      "arguments": [
-        { "name": "column_name", "type": "string", "description": "Column holding cents." },
-        { "name": "scale", "type": "integer", "description": "Decimal places." }
-      ]
+      "resource_type": "source",
+      "source_name": "shop"
+    },
+    "source.jaffle_shop.shop.order_items": {
+      "columns": {},
+      "description": "One raw line item per purchased product.",
+      "name": "order_items",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "jaffle_shop",
+      "resource_type": "source",
+      "source_name": "shop"
+    },
+    "source.jaffle_shop.shop.orders": {
+      "columns": {},
+      "description": "Orders with their original status and date.",
+      "name": "orders",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "jaffle_shop",
+      "resource_type": "source",
+      "source_name": "shop"
+    },
+    "source.jaffle_shop.shop.products": {
+      "columns": {},
+      "description": "The shop's product catalog.",
+      "name": "products",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "jaffle_shop",
+      "resource_type": "source",
+      "source_name": "shop"
+    },
+    "source.jaffle_shop.stripe.payments": {
+      "columns": {
+        "amount": {
+          "description": "Positive amount of the attempt, in cents.",
+          "name": "amount"
+        },
+        "payment_id": {
+          "description": "Unique payment attempt identifier.",
+          "name": "payment_id"
+        }
+      },
+      "description": "Captures, refunds, and failed payment attempts in cents.",
+      "name": "payments",
+      "original_file_path": "models/staging/_sources.yml",
+      "package_name": "jaffle_shop",
+      "resource_type": "source",
+      "source_name": "stripe"
     }
   }
 }

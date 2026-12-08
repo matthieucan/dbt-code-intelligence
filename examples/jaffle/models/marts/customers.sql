@@ -1,17 +1,9 @@
--- Try it here:
---   * completion: start typing a ref(), source(), or cents_to_dollars() call
---   * go-to-def / hover:  put the cursor on a ref()/source() below
-with base as (
-    select * from {{ ref('stg_customers') }}
-),
-
-payments as (
-    select * from {{ source('stripe', 'payments') }}
-)
-
 select
-    base.customer_id,
-    base.first_name,
-    {{ cents_to_dollars('payments.amount') }} as amount_usd
-from base
-left join payments on payments.payment_id = base.customer_id
+    customers.customer_id,
+    customers.first_name,
+    customers.last_name,
+    orders.first_order_date,
+    orders.latest_order_date,
+    coalesce(orders.order_count, 0) as order_count
+from {{ ref('stg_customers') }} as customers
+left join {{ ref('int_customer_orders') }} as orders using (customer_id)
