@@ -56,34 +56,8 @@ uv run --project examples/jaffle --locked code --transient --new-window --extens
 
 ## Generated dbt projects
 
-The fixture generator uses the same locked dbt Core and DuckDB versions as Jaffle
-Shop. It installs a local fixture package and runs `dbt parse`; it doesn't build
-tables or need a warehouse. Each run prints a fresh project directory under
-`examples/generated/` (gitignored). Delete those directories when you're done.
-
-Run the compatibility tests against a real dbt manifest, as CI does:
-
-```bash
-project="$(node examples/generate-dbt-fixture.mjs compat)"
-DBT_FIXTURE_DIR="$project" npm test
-```
-
-The fixture includes versioned models, a package, a source, and a column test.
-Open `models/overview.sql` to inspect their lineage. Plain `npm test` still works
-without dbt or Python.
-
-For manual performance QA, use `1000`, `5000`, or `10000` instead of `compat`:
-
-```bash
-project="$(node examples/generate-dbt-fixture.mjs 5000)"
-npm run bundle
-code --new-window --extensionDevelopmentPath="$PWD" "$project"
-```
-
-Open `models/wide_report.sql` to try completion and hover near the end of a
-large model. Switch between it and `models/generated/model_04999.sql` to check
-sidebar refresh, then use **Reload manifest** to exercise index rebuilding.
-Use the same preset when comparing runs; CI doesn't enforce timing thresholds.
+See [the examples README](examples/README.md) for compatibility tests and local
+performance QA with generated dbt projects.
 
 ## Releasing
 

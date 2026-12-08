@@ -4,3 +4,4 @@ node_modules/
 package-lock.json
 examples/*
 !examples/generate-dbt-fixture.mjs
+!examples/README.md
