@@ -54,6 +54,11 @@ from the repository root with the example's `dbt` on its `PATH`:
 uv run --project examples/jaffle --locked code --transient --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
 ```
 
+## Generated dbt projects
+
+See [the examples README](examples/README.md) for compatibility tests and local
+performance QA with generated dbt projects.
+
 ## Releasing
 
 Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml), triggered on pushing a `v*` tag.
