@@ -2,4 +2,5 @@ dist/
 out/
 node_modules/
 package-lock.json
-examples/
+examples/*
+!examples/generate-dbt-fixture.mjs

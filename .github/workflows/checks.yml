@@ -15,10 +15,16 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             demo/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
       - run: npm ci
       - run: npm run format
       - run: npm run lint
       - run: npm run compile
-      - run: npm test
+      - name: Test with a dbt-generated manifest
+        run: |
+          fixture="$(node examples/generate-dbt-fixture.mjs compat)"
+          DBT_FIXTURE_DIR="$fixture" npm test
       - run: npm ci --prefix demo
       - run: npm run demo:build
