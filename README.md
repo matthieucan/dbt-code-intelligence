@@ -7,7 +7,7 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 - **Completions** for `ref()`, `source()`, and macros (with argument snippets)
 - **Go-to-definition** on `ref()` / `source()` → jumps to the model `.sql` / source `.yml`
 - **Hover** on `ref()` / `source()` → description + column list
-- **Diagnostics** for broken `ref()` / `source()` targets
+- **Diagnostics** for literal `ref()` / `source()` targets missing from the manifest
 - **Document symbols** (Outline) for CTEs and Jinja blocks
 - **dbt sidebar** — an activity-bar view that follows the active editor, with sections for the model, its config, lineage (parents/children, clickable), tests, and columns
 - **Actions** — configurable buttons in the sidebar to run shell commands against the active model (e.g. `dbt run`/`dbt test`), see `dbt.actions`

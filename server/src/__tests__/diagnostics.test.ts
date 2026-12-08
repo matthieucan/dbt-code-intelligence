@@ -30,6 +30,11 @@ describe('diagnostics', () => {
   it('skips non-literal args', () => {
     expect(computeDiagnostics(idx, doc("{{ ref(var('x')) }}"))).toEqual([]);
   });
+
+  it('only checks sources with both names supplied as literals', () => {
+    const text = "{{ source() }} {{ source('stripe') }} {{ source('stripe', var('table')) }}";
+    expect(computeDiagnostics(idx, doc(text))).toEqual([]);
+  });
 });
 
 describe('document symbols', () => {

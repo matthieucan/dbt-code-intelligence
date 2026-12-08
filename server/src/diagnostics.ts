@@ -26,7 +26,7 @@ export function computeDiagnostics(index: Index, doc: TextDocument): Diagnostic[
         diags.push(err(range, `dbt: model '${a0}' not found in manifest.`));
       }
     } else {
-      if (a0 !== null && a1 !== null && !resolveSource(index, call)) {
+      if (typeof a0 === 'string' && typeof a1 === 'string' && !index.getSource(a0, a1)) {
         diags.push(err(range, `dbt: source '${a0}.${a1}' not found in manifest.`));
       }
     }
