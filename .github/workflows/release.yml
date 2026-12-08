@@ -6,7 +6,9 @@ on:
 
 jobs:
   ci:
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/checks.yml
+    with:
+      upload-pages-artifact: true
 
   release:
     needs: ci
@@ -35,3 +37,17 @@ jobs:
         with:
           pat: ${{ secrets.OVSX_PAT }}
           extensionFile: dbt-code-intelligence.vsix
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
