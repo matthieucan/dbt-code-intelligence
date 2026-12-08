@@ -58,9 +58,11 @@ uv run --project examples/jaffle --locked code --transient --new-window --extens
 
 Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml), triggered on pushing a `v*` tag.
 
-1. Bump `version` in `package.json` (this is the source of truth for the packaged `.vsix`).
-2. Commit it: `git commit -am "Release v0.2.0"`.
-3. Tag and push: `git tag v0.2.0 && git push origin master --tags`.
+Create a release branch from `master`; do not commit directly to `master`.
+
+1. Run `npm version 0.2.0 --no-git-tag-version` (substitute the target version). This updates `package.json` and `package-lock.json` without committing or tagging. `package.json` is the source of truth for the packaged `.vsix`.
+2. Review and commit `package.json` and `package-lock.json` on the release branch. Push the branch and open a PR targeting `master`.
+3. After the PR merges, tag the merged release commit on `master` and push only the tag: `git tag v0.2.0 <merged-release-commit-sha> && git push origin v0.2.0`.
 
 The workflow then:
 
