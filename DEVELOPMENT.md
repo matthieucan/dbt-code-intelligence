@@ -32,8 +32,6 @@ npm run demo:serve
 
 Open `http://127.0.0.1:4173`. The demo starts on `models/marts/customers.sql` with the dbt sidebar open. Trigger suggestions inside `ref()`, press F12 on `stg_customers` to jump to its definition, or save a misspelled reference to see a diagnostic in Problems.
 
-To share it, publish **`demo/dist/`** to an HTTPS static host. Serve the whole directory together, either at the domain root or at a subpath with a trailing slash. The workbench, extension, workers, and sample project are bundled locally; the host serves files only. Each page starts with its own in-memory workspace, and a reload discards edits.
-
 ## Run the Jaffle example
 
 With [uv](https://docs.astral.sh/uv/) installed, run:
