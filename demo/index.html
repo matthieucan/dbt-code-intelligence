@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dbt Code Intelligence — Jaffle Shop</title>
+    <link rel="icon" href="../media/dbt-sparkles.png" />
+    <style>
+      html,
+      body,
+      #workbench {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        background: #1e1e1e;
+        color: #eee;
+      }
+
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        padding: 1.5rem;
+        margin: 0;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="workbench"></div>
+    <p id="loading" role="status">Loading the Jaffle Shop workspace…</p>
+    <noscript>Enable JavaScript to open the dbt Code Intelligence demo.</noscript>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

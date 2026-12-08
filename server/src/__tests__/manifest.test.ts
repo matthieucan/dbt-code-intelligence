@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { Index, ManifestStatus, ManifestWatcher } from '../manifest';
+import { Index, ManifestStatus } from '../manifest';
+import { ManifestWatcher } from '../manifestNode';
 
 const manifest = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../../../examples/jaffle/target/manifest.json'), 'utf8'),
 );
-const idx = Index.build(manifest, '/proj', 'jaffle_shop');
+const idx = Index.build(manifest, 'file:///proj', 'jaffle_shop');
 
 describe('Index.build', () => {
   it('keys models by manifest node-key format', () => {
@@ -58,7 +59,7 @@ describe('Index.build', () => {
   });
 
   it('empty index degrades to no results', () => {
-    const e = Index.empty('/proj', 'jaffle_shop');
+    const e = Index.empty('file:///proj', 'jaffle_shop');
     expect(e.allModels()).toEqual([]);
     expect(e.getModel('jaffle_shop', 'customers')).toBeUndefined();
   });

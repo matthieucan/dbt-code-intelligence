@@ -3,6 +3,7 @@
 client/**
 server/**
 examples/**
+demo/**
 node_modules/**
 esbuild.js
 tsconfig.json

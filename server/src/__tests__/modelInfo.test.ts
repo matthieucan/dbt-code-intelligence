@@ -7,7 +7,7 @@ import { getModelInfo } from '../modelInfo';
 const manifest = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../../../examples/jaffle/target/manifest.json'), 'utf8'),
 );
-const idx = Index.build(manifest, '/proj', 'jaffle_shop');
+const idx = Index.build(manifest, 'file:///proj', 'jaffle_shop');
 
 describe('getModelInfo', () => {
   it('builds parents (incl. re-keyed sources) and children for a model', () => {

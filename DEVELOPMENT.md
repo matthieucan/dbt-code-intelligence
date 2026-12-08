@@ -10,7 +10,7 @@ npm run package   # -> .vsix
 
 Press **F5** to launch an Extension Development Host. It opens the bundled sample project (`examples/jaffle`), which ships a `target/manifest.json` so you can try the static features without dbt. Open `models/marts/customers.sql`, try completing a `ref()` call, hover over a `source()`, or open the **dbt** sidebar. The server logs project/manifest status to the **dbt Code Intelligence** output channel (View → Output).
 
-Architecture: a thin client (`client/`) hosts the webview and active-editor wiring; an LSP server (`server/`) owns the manifest index and all intelligence, making it portable to other editors.
+Architecture: the VS Code client (`client/`) owns the dbt sidebar and active-editor wiring; the LSP server (`server/`) owns the manifest index and language features. Desktop and browser use the same language features over Node IPC and a Web Worker respectively.
 
 If you're working outside VS Code, use this to test:
 
@@ -18,6 +18,21 @@ If you're working outside VS Code, use this to test:
 npm run bundle
 code --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
 ```
+
+## Browser playground
+
+Build and serve the playground (Node.js 22.12 or later):
+
+```bash
+npm ci
+npm ci --prefix demo
+npm run demo:build
+npm run demo:serve
+```
+
+Open `http://127.0.0.1:4173`. The demo starts on `models/marts/customers.sql` with the dbt sidebar open. Trigger suggestions inside `ref()`, press F12 on `stg_customers` to jump to its definition, or save a misspelled reference to see a diagnostic in Problems.
+
+To share it, publish **`demo/dist/`** to an HTTPS static host. Serve the whole directory together, either at the domain root or at a subpath with a trailing slash. The workbench, extension, workers, and sample project are bundled locally; the host serves files only. Each page starts with its own in-memory workspace, and a reload discards edits.
 
 ## Run the Jaffle example
 
