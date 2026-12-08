@@ -1,6 +1,5 @@
-import * as path from 'path';
 import * as vscode from 'vscode';
-import { LanguageClient } from 'vscode-languageclient/node';
+import type { BaseLanguageClient } from 'vscode-languageclient';
 import type { ManifestStatus } from '../../server/src/manifest';
 
 interface ModelInfo {
@@ -68,6 +67,8 @@ class ProjectActionsProvider
   private readonly emitter = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.emitter.event;
 
+  constructor(private readonly browserOnly: boolean) {}
+
   setStatus(status: ManifestStatus | null): void {
     this.status = status;
     this.emitter.fire();
@@ -88,6 +89,9 @@ class ProjectActionsProvider
         .get<{ label: string; command: string }[]>('projectActions') ?? [];
     return [
       this.statusItem(),
+      ...(this.browserOnly && this.status === null
+        ? [this.action('Reload manifest', 'dbt.retryManifest')]
+        : []),
       ...actions.map((a) => {
         const item = new vscode.TreeItem(a.label);
         item.iconPath = new vscode.ThemeIcon('play');
@@ -125,7 +129,19 @@ class ProjectActionsProvider
             minute: '2-digit',
           })
         : undefined;
-    const relativePath = path.relative(status.projectRoot, status.path);
+    const root = vscode.Uri.joinPath(this.manifestUri(status.projectRoot), '.');
+    const rootParts = root.path.replace(/\/$/, '').split('/');
+    const manifestParts = this.manifestUri(status.path).path.split('/');
+    let shared = 0;
+    while (
+      shared < rootParts.length &&
+      shared < manifestParts.length &&
+      rootParts[shared] === manifestParts[shared]
+    ) {
+      shared++;
+    }
+    const relativePath =
+      '../'.repeat(rootParts.length - shared) + manifestParts.slice(shared).join('/');
     const detail = loaded
       ? `${relativePath} · loaded at ${time}`
       : time
@@ -144,23 +160,35 @@ class ProjectActionsProvider
     return item;
   }
 
+  private manifestUri(value: string): vscode.Uri {
+    return this.browserOnly ? vscode.Uri.parse(value) : vscode.Uri.file(value);
+  }
+
+  private action(label: string, command: string, ...args: unknown[]): vscode.TreeItem {
+    const item = new vscode.TreeItem(label);
+    item.command = { command, title: label, arguments: args };
+    return item;
+  }
+
   private recoveryActions(status: ManifestStatus): vscode.TreeItem[] {
-    const action = (label: string, command: string, ...args: unknown[]) => {
-      const item = new vscode.TreeItem(label);
-      item.command = { command, title: label, arguments: args };
-      return item;
-    };
     if (status.state === 'loaded') {
-      return [action('Refresh manifest', 'dbt.parseManifest', status.projectRoot)];
+      const refresh = this.action('Refresh manifest', 'dbt.parseManifest', status.projectRoot);
+      return this.browserOnly
+        ? [
+            refresh,
+            this.action('Reload manifest', 'dbt.retryManifest'),
+            this.action('Open manifest', 'vscode.open', this.manifestUri(status.path)),
+          ]
+        : [refresh];
     }
 
-    const retry = action('Retry load', 'dbt.retryManifest');
+    const retry = this.action('Retry load', 'dbt.retryManifest');
     if (status.state === 'missing') {
-      return [action('Generate manifest', 'dbt.parseManifest', status.projectRoot), retry];
+      return [this.action('Generate manifest', 'dbt.parseManifest', status.projectRoot), retry];
     }
-    const details = action('Show details', 'dbt.showManifestDetails');
+    const details = this.action('Show details', 'dbt.showManifestDetails');
     return status.state === 'invalid'
-      ? [action('Open manifest', 'vscode.open', vscode.Uri.file(status.path)), retry, details]
+      ? [this.action('Open manifest', 'vscode.open', this.manifestUri(status.path)), retry, details]
       : [retry, details];
   }
 }
@@ -260,9 +288,14 @@ const SECTIONS: { id: string; build: (info: ModelInfo) => Node[] }[] = [
 export class ModelInfoController {
   static readonly focusViewId = 'dbt.model';
   private readonly providers: { setInfo(info: ModelInfo | null): void }[] = [];
-  private readonly project = new ProjectActionsProvider();
+  private readonly project: ProjectActionsProvider;
 
-  constructor(private readonly client: LanguageClient) {}
+  constructor(
+    private readonly client: BaseLanguageClient,
+    browserOnly = false,
+  ) {
+    this.project = new ProjectActionsProvider(browserOnly);
+  }
 
   register(context: vscode.ExtensionContext): void {
     context.subscriptions.push(

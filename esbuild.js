@@ -17,6 +17,17 @@ const shared = {
 const targets = [
   { entryPoints: ['client/src/extension.ts'], outfile: 'dist/extension.js' },
   { entryPoints: ['server/src/server.ts'], outfile: 'dist/server.js' },
+  {
+    entryPoints: ['client/src/browser.ts'],
+    outfile: 'dist/extension-web.js',
+    platform: 'browser',
+  },
+  {
+    entryPoints: ['server/src/browser.ts'],
+    outfile: 'dist/server-web.js',
+    platform: 'browser',
+    format: 'iife',
+  },
 ];
 
 async function main() {
