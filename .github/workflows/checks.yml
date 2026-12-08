@@ -2,10 +2,6 @@ name: Checks
 
 on:
   workflow_call:
-    inputs:
-      upload-pages-artifact:
-        type: boolean
-        default: false
 
 jobs:
   test:
@@ -26,8 +22,3 @@ jobs:
       - run: npm test
       - run: npm ci --prefix demo
       - run: npm run demo:build
-      - name: Upload GitHub Pages artifact
-        if: inputs.upload-pages-artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: demo/dist
