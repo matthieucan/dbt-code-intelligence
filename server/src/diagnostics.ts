@@ -2,7 +2,7 @@ import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { Index } from './manifest';
 import { scanCalls } from './parse';
-import { resolveRef, resolveSource } from './resolve';
+import { resolveRef } from './resolve';
 
 /** Flag ref()/source() calls whose literal targets are absent from the index. */
 export function computeDiagnostics(index: Index, doc: TextDocument): Diagnostic[] {
