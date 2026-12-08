@@ -16,6 +16,8 @@ server logs project/manifest status to **dbt Code Intelligence** (View → Outpu
 
 Architecture: the VS Code client (`client/`) owns the dbt sidebar and active-editor wiring; the LSP server (`server/`) owns the manifest index and language features. Desktop and browser use the same language features over Node IPC and a Web Worker respectively.
 
+The manifest index also maps model and source URIs to sidebar entries, so switching editors does not scan the manifest.
+
 If you're working outside VS Code, use this to test:
 
 ```bash

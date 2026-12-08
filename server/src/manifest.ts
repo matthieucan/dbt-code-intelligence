@@ -58,6 +58,7 @@ export type NodeEntry = ModelEntry | SourceEntry | MacroEntry;
 export class Index {
   readonly nodes = new Map<string, NodeEntry>();
   readonly childrenOf = new Map<string, string[]>();
+  private readonly modelsAndSourcesByUri = new Map<string, ModelEntry | SourceEntry>();
   private readonly projectRoot: URI;
   readonly projectName: string;
 
@@ -142,8 +143,17 @@ export class Index {
       });
     }
 
-    // Reverse dependency map.
+    // Index sidebar lookups and reverse dependencies from the finalized nodes.
     for (const [key, entry] of idx.nodes) {
+      if (entry.kind === 'macro') continue;
+      const uri = idx.uriOf(entry);
+      if (!idx.modelsAndSourcesByUri.has(uri)) idx.modelsAndSourcesByUri.set(uri, entry);
+      const patchUri = idx.patchUriOf(entry);
+      // Shared YAML files keep the first matching node in manifest order.
+      if (patchUri && !idx.modelsAndSourcesByUri.has(patchUri)) {
+        idx.modelsAndSourcesByUri.set(patchUri, entry);
+      }
+
       if (entry.kind !== 'model') continue;
       for (const parent of entry.depends_on) {
         const list = idx.childrenOf.get(parent) ?? [];
@@ -153,6 +163,10 @@ export class Index {
     }
 
     return idx;
+  }
+
+  modelOrSourceAt(uri: string): ModelEntry | SourceEntry | undefined {
+    return this.modelsAndSourcesByUri.get(uri);
   }
 
   getModel(pkg: string, name: string): ModelEntry | undefined {
