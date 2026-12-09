@@ -35,6 +35,32 @@ describe('getModelInfo', () => {
     expect(info.children.map((c) => c.name).sort()).toEqual(['customers', 'stg_customers']);
   });
 
+  it('keeps the first model when multiple models share a YAML file in a virtual workspace', () => {
+    const shared = Index.build(
+      {
+        nodes: Object.fromEntries(
+          ['first', 'second'].map((name) => [
+            `model.project.${name}`,
+            {
+              resource_type: 'model',
+              name,
+              package_name: 'project',
+              original_file_path: `models/${name}.sql`,
+              patch_path: 'project://models/shared properties.yml',
+            },
+          ]),
+        ),
+      },
+      'demo://workspace/Jaffle%20Shop',
+      'project',
+    );
+    const yaml = 'demo://workspace/Jaffle%20Shop/models/shared%20properties.yml';
+    expect(getModelInfo(shared, yaml)?.name).toBe('first');
+    expect(getModelInfo(shared, 'demo://workspace/Jaffle%20Shop/models/second.sql')?.name).toBe(
+      'second',
+    );
+  });
+
   it('returns null for an unknown file', () => {
     expect(getModelInfo(idx, 'file:///proj/models/unknown.sql')).toBeNull();
   });
