@@ -1,0 +1,24 @@
+version: 2
+
+exposures:
+  - name: shop_performance_dashboard
+    label: Shop performance dashboard
+    type: dashboard
+    maturity: medium
+    description: Daily sales, product performance, and payment mix for the shop team.
+    depends_on:
+      - ref('daily_revenue')
+      - ref('product_performance')
+      - ref('payment_method_summary')
+    owner:
+      name: Shop Analytics
+      email: analytics@example.com
+  - name: customer_value_report
+    label: Customer value report
+    type: analysis
+    description: Lifetime spend and order frequency for the retention team.
+    depends_on:
+      - ref('customer_lifetime_value')
+    owner:
+      name: Shop Analytics
+      email: analytics@example.com

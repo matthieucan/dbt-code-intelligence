@@ -5,9 +5,7 @@ import { Index } from '../manifest';
 import { provideDefinition } from '../definition';
 import { provideHover } from '../hover';
 
-const manifest = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '../../../examples/jaffle/target/manifest.json'), 'utf8'),
-);
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.fixture.json'), 'utf8'));
 const idx = Index.build(manifest, 'file:///proj', 'jaffle_shop');
 const at = (s: string) => ({ text: s.replace('|', ''), offset: s.indexOf('|') });
 

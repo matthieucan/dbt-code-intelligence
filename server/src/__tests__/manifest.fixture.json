@@ -13,7 +13,10 @@
         "customer_id": { "name": "customer_id", "description": "Primary key." },
         "first_name": { "name": "first_name", "description": "" }
       },
-      "depends_on": { "macros": ["macro.jaffle_shop.cents_to_dollars"], "nodes": ["model.jaffle_shop.stg_customers", "source.jaffle_shop.stripe.payments"] }
+      "depends_on": {
+        "macros": ["macro.jaffle_shop.cents_to_dollars"],
+        "nodes": ["model.jaffle_shop.stg_customers", "source.jaffle_shop.stripe.payments"]
+      }
     },
     "model.jaffle_shop.stg_customers": {
       "resource_type": "model",

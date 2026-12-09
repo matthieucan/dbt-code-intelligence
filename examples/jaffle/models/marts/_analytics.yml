@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: daily_revenue
+    description: Gross order totals and net revenue by order date for completed orders.
+    columns:
+      - name: order_date
+        description: Day of the orders contributing to this row.
+        data_tests: [not_null, unique]
+      - name: net_revenue
+        description: Captures less refunds for orders placed that day, in dollars.
+  - name: customer_lifetime_value
+    description: Net lifetime spend for all customers, including those without a completed order.
+    columns:
+      - name: customer_id
+        data_tests: [unique]
+      - name: lifetime_value
+        description: Net revenue on all completed orders for this customer.
+  - name: dim_products
+    description: One row per product available in the shop's catalog.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: product_performance
+    description: Units and original sales value by product, including products with no sales.
+  - name: payment_method_summary
+    description: Payment attempts, refunds, and net captures by payment method.

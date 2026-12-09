@@ -28,6 +28,9 @@ jobs:
           pkg=$(node -p "require('./package.json').version")
           tag=${GITHUB_REF_NAME#v}
           [ "$pkg" = "$tag" ] || { echo "Tag $tag != package.json $pkg"; exit 1; }
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
       - run: npm ci --prefix demo
       - run: npm run demo:build
       - name: Upload GitHub Pages artifact

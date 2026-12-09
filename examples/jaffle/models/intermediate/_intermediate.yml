@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_order_items
+    description: Order lines enriched with product attributes and original line totals.
+  - name: int_order_items_by_order
+    description: One row per order with the original subtotal and number of items.
+    columns:
+      - name: order_id
+        description: The order matched to the order fact.
+      - name: order_total_cents
+        description: Sum of line totals before refunds, in cents.
+  - name: int_payments_by_order
+    description: Payment attempts and net captured funds per order, after refunds.
+    columns:
+      - name: net_payment_cents
+        description: Captures minus refunds, in cents. Failed attempts contribute zero.
+  - name: int_customer_orders
+    description: Completed-order milestones and total net spend per ordering customer.
