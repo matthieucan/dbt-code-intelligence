@@ -7,16 +7,16 @@ parents through staged orders, line items, products, and payments. Its children
 lead to daily revenue, product performance, and customer lifetime value. The
 project includes CSV seeds, source definitions, macros, tests, and two exposures.
 
-After changing Jaffle Shop, run this from the repository root with
-[uv](https://docs.astral.sh/uv/) installed:
+Install [uv](https://docs.astral.sh/uv/) and run this from the repository root
+before opening the desktop example or after editing its models:
 
 ```bash
-uv run --directory examples/jaffle --locked dbt parse \
-  --project-dir . --target-path target --no-partial-parse --no-send-anonymous-usage-stats
+npm run demo:manifest
 ```
 
-Commit the resulting `jaffle/target/manifest.json`. The browser reads it
-directly and doesn't run dbt.
+The command runs `dbt parse` in the locked dbt environment and writes
+`jaffle/target/manifest.json`, which Git ignores. The browser build generates
+and bundles it automatically with `npm run demo:build`.
 
 ## Generated dbt projects
 

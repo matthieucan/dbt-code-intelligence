@@ -25,6 +25,7 @@ import outputWorker from '@codingame/monaco-vscode-output-service-override/worke
 import textMateWorker from '@codingame/monaco-vscode-textmate-service-override/worker?worker&url';
 import extensionUrl from '../dist/extension-web.js?url';
 import serverUrl from '../dist/server-web.js?url';
+import manifest from '../examples/jaffle/target/manifest.json?raw';
 import sidebarIconUrl from '../media/dbt-sparkles.svg?url';
 import extensionIconUrl from '../media/dbt-sparkles.png?url';
 import extensionManifest from '../package.json';
@@ -50,7 +51,7 @@ const fixturePrefix = '../examples/jaffle/';
 const fixtureFiles = import.meta.glob<string>(
   [
     '../examples/jaffle/{macros,models,seeds,tests}/**/*.{sql,yml,csv}',
-    '../examples/jaffle/{dbt_project.yml,target/manifest.json}',
+    '../examples/jaffle/dbt_project.yml',
   ],
   { query: '?raw', import: 'default', eager: true },
 );
@@ -60,6 +61,7 @@ async function startWorkbench() {
   for (const [source, contents] of Object.entries(fixtureFiles)) {
     await initFile(URI.joinPath(workspace, source.slice(fixturePrefix.length)), contents);
   }
+  await initFile(URI.joinPath(workspace, 'target/manifest.json'), manifest);
 
   const extension = registerExtension(
     extensionManifest as IExtensionManifest,

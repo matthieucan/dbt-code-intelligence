@@ -8,27 +8,37 @@ npm test          # vitest
 npm run package   # -> .vsix
 ```
 
-Press **F5** to launch an Extension Development Host. It opens the bundled Jaffle Shop project (`examples/jaffle`), which ships a `target/manifest.json` so you can try the static features without dbt. Open `models/marts/fct_orders.sql` and explore the order-to-revenue lineage. The server logs project/manifest status to the **dbt Code Intelligence** output channel (View → Output).
+To try the extension in VS Code, install [uv](https://docs.astral.sh/uv/) and
+run `npm run demo:manifest` from the repository root before pressing **F5**.
+The Extension Development Host opens `examples/jaffle`. Open
+`models/marts/fct_orders.sql` and explore the order-to-revenue lineage. The
+server logs project/manifest status to **dbt Code Intelligence** (View → Output).
 
 Architecture: the VS Code client (`client/`) owns the dbt sidebar and active-editor wiring; the LSP server (`server/`) owns the manifest index and language features. Desktop and browser use the same language features over Node IPC and a Web Worker respectively.
 
 If you're working outside VS Code, use this to test:
 
 ```bash
+npm run demo:manifest
 npm run bundle
 code --new-window --extensionDevelopmentPath="$PWD" examples/jaffle
 ```
 
 ## Browser playground
 
-Build and serve the playground (Node.js 22.12 or later):
+Build and serve the playground (Node.js 22.12 or later and
+[uv](https://docs.astral.sh/uv/)):
 
 ```bash
-npm ci
-npm ci --prefix demo
+npm install
+npm --prefix demo install
 npm run demo:build
 npm run demo:serve
 ```
+
+`npm run demo:build` uses uv to install the locked dbt environment and runs
+`dbt parse` before bundling the site. No separate dbt install or warehouse is
+needed. Visitors to the published playground don't need uv or dbt.
 
 Open `http://127.0.0.1:4173`. The demo starts on `models/marts/fct_orders.sql` with the dbt sidebar open. Trigger suggestions inside `ref()`, hover over `stg_orders`, or follow a downstream model like `daily_revenue` in **Lineage**. Open a staging model to try source navigation.
 
@@ -43,13 +53,9 @@ uv run --locked dbt show --inline "select * from {{ ref('daily_revenue') }}" --l
 ```
 
 The local profile uses DuckDB and five CSV seeds; no warehouse account or
-credentials are needed. Build artifacts go to `target/runtime/` without replacing
-the bundled manifest. To use the generated manifest in the extension, set
-`dbt.manifestPath` to `target/runtime/manifest.json` in the example workspace.
-
-See [the examples README](examples/README.md#jaffle-shop) to regenerate the
-bundled manifest after editing Jaffle Shop. Building the demo site doesn't
-require dbt.
+credentials are needed. Build artifacts go to `target/runtime/`, separate from
+the demo manifest in `target/`. To use the build's manifest in the extension,
+set `dbt.manifestPath` to `target/runtime/manifest.json` in the example workspace.
 
 To try **Preview built model** from the sidebar, launch a fresh VS Code window
 from the repository root with the example's `dbt` on its `PATH`:
