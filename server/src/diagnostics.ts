@@ -2,7 +2,7 @@ import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { Index } from './manifest';
 import { scanCalls } from './parse';
-import { resolveRef, resolveSource } from './resolve';
+import { resolveRef } from './resolve';
 
 /** Flag ref()/source() calls whose literal targets are absent from the index. */
 export function computeDiagnostics(index: Index, doc: TextDocument): Diagnostic[] {
@@ -26,7 +26,7 @@ export function computeDiagnostics(index: Index, doc: TextDocument): Diagnostic[
         diags.push(err(range, `dbt: model '${a0}' not found in manifest.`));
       }
     } else {
-      if (a0 !== null && a1 !== null && !resolveSource(index, call)) {
+      if (typeof a0 === 'string' && typeof a1 === 'string' && !index.getSource(a0, a1)) {
         diags.push(err(range, `dbt: source '${a0}.${a1}' not found in manifest.`));
       }
     }
