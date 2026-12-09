@@ -11,11 +11,12 @@ After changing Jaffle Shop, run this from the repository root with
 [uv](https://docs.astral.sh/uv/) installed:
 
 ```bash
-uv run --project examples/jaffle --locked python examples/jaffle/refresh_manifest.py
+uv run --directory examples/jaffle --locked dbt parse \
+  --project-dir . --target-path target --no-partial-parse --no-send-anonymous-usage-stats
 ```
 
-CI checks that `jaffle/target/manifest.json` matches the project. The browser
-uses this compact manifest and doesn't run dbt.
+Commit the resulting `jaffle/target/manifest.json`. The browser reads it
+directly and doesn't run dbt.
 
 ## Generated dbt projects
 

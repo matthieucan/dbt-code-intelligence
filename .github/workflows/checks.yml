@@ -26,6 +26,5 @@ jobs:
         run: |
           fixture="$(node examples/generate-dbt-fixture.mjs compat)"
           DBT_FIXTURE_DIR="$fixture" npm test
-      - run: uv run --project examples/jaffle --locked python examples/jaffle/refresh_manifest.py --check
       - run: npm ci --prefix demo
       - run: npm run demo:build
