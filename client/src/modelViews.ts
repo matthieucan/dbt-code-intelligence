@@ -213,7 +213,7 @@ class ActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
     const actions =
       vscode.workspace
         .getConfiguration('dbt')
-        .get<{ label: string; command: string }[]>('actions') ?? [];
+        .get<{ label: string; command: string }[]>('modelActions') ?? [];
     return actions.map((a) => {
       const item = new vscode.TreeItem(a.label);
       item.iconPath = new vscode.ThemeIcon('play');
