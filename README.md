@@ -2,6 +2,10 @@
 
 Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code, driven entirely by dbt's `manifest.json`. No warehouse connection, no catalog, no Python required.
 
+[**Try it in your browser →**](https://matthieucan.github.io/dbt-code-intelligence/)
+
+[![Jaffle Shop in VS Code: hover over ref('stg_orders') to see model docs and columns while browsing order lineage in the dbt sidebar. Click to open the playground.](media/playground.png)](https://matthieucan.github.io/dbt-code-intelligence/)
+
 ## Features
 
 - **Completions** for `ref()`, `source()`, and macros (with argument snippets)
@@ -11,12 +15,6 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 - **Document symbols** (Outline) for CTEs and Jinja blocks
 - **dbt sidebar** — an activity-bar view that follows the active editor, with sections for the model, its config, lineage (parents/children, clickable), tests, and columns
 - **Actions** — configurable buttons in the sidebar to run shell commands against the active model (e.g. `dbt run`/`dbt test`), see `dbt.actions`
-
-## Try it in a browser
-
-The [browser playground](https://matthieucan.github.io/dbt-code-intelligence/) opens Jaffle Shop in a VS Code web workbench with the extension already running. Start at `fct_orders.sql` and follow orders, products, and payments through to daily revenue and customer lifetime value. Try `ref()` completion, hover over a model, or follow a parent or child in the dbt sidebar. No sign-in, extension install, dbt, or warehouse needed. Reloading restores the bundled project.
-
-The playground shows the same dbt action buttons as desktop VS Code. Actions that run dbt, regenerate the manifest, or preview a built model show a warning instead of running a shell command. **Reload manifest** still rereads the bundled file without dbt.
 
 ## Comparison with other solutions
 
