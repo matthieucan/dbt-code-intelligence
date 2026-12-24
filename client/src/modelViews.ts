@@ -71,6 +71,10 @@ class ProjectActionsProvider
 
   setStatus(status: ManifestStatus | null): void {
     this.status = status;
+    this.refresh();
+  }
+
+  refresh(): void {
     this.emitter.fire();
   }
 
@@ -201,6 +205,10 @@ class ActionsProvider implements vscode.TreeDataProvider<vscode.TreeItem> {
 
   setInfo(info: ModelInfo | null): void {
     this.model = info?.name ?? null;
+    this.refresh();
+  }
+
+  refresh(): void {
     this.emitter.fire();
   }
 
@@ -304,7 +312,13 @@ export class ModelInfoController {
     );
     const actions = new ActionsProvider();
     this.providers.push(actions);
-    context.subscriptions.push(vscode.window.registerTreeDataProvider('dbt.actions', actions));
+    context.subscriptions.push(
+      vscode.window.registerTreeDataProvider('dbt.actions', actions),
+      vscode.workspace.onDidChangeConfiguration((event) => {
+        if (event.affectsConfiguration('dbt.projectActions')) this.project.refresh();
+        if (event.affectsConfiguration('dbt.modelActions')) actions.refresh();
+      }),
+    );
     for (const s of SECTIONS) {
       const p = new SectionProvider(s.build);
       this.providers.push(p);

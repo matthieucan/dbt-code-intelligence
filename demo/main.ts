@@ -62,6 +62,18 @@ async function startWorkbench() {
     await initFile(URI.joinPath(workspace, source.slice(fixturePrefix.length)), contents);
   }
   await initFile(URI.joinPath(workspace, 'target/manifest.json'), manifest);
+  const { properties } = extensionManifest.contributes.configuration;
+  await initFile(
+    URI.joinPath(workspace, '.vscode/settings.json'),
+    JSON.stringify(
+      {
+        'dbt.modelActions': properties['dbt.modelActions'].default,
+        'dbt.projectActions': properties['dbt.projectActions'].default,
+      },
+      null,
+      2,
+    ) + '\n',
+  );
 
   const extension = registerExtension(
     extensionManifest as IExtensionManifest,
