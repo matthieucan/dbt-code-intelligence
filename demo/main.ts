@@ -65,7 +65,10 @@ async function startWorkbench() {
   await initFile(
     URI.joinPath(workspace, '.vscode/settings.json'),
     JSON.stringify(
-      { 'dbt.actions': extensionManifest.contributes.configuration.properties['dbt.actions'].default },
+      {
+        'dbt.actions':
+          extensionManifest.contributes.configuration.properties['dbt.actions'].default,
+      },
       null,
       2,
     ) + '\n',
