@@ -75,7 +75,7 @@
             }
           ]
         },
-        "dbt.actions": {
+        "dbt.modelActions": {
           "type": "array",
           "markdownDescription": "Buttons shown in the Model Actions panel to act on the active model. `{model}` is replaced with its name.",
           "items": {

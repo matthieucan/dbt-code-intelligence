@@ -14,7 +14,7 @@ Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code,
 - **Diagnostics** for literal `ref()` / `source()` targets missing from the manifest
 - **Document symbols** (Outline) for CTEs and Jinja blocks
 - **dbt sidebar** — an activity-bar view that follows the active editor, with sections for the model, its config, lineage (parents/children, clickable), tests, and columns
-- **Actions** — configurable buttons in the sidebar to run shell commands against the active model (e.g. `dbt run`/`dbt test`), see `dbt.actions`
+- **Actions** — configurable sidebar buttons to run shell commands against the active model (`dbt.modelActions`) or the whole project (`dbt.projectActions`)
 
 ## Comparison with other solutions
 
@@ -42,10 +42,11 @@ Use **Generate manifest** or **Refresh manifest** to run `dbt parse` in the proj
 
 If a reload fails, the extension keeps the last good manifest for navigation and completions, but pauses broken-reference diagnostics until it loads a valid manifest again. Hover over the status for the full path and error details.
 
-| Setting            | Default                                     | Description                                                                     |
-| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------- |
-| `dbt.manifestPath` | `target/manifest.json`                      | Path to `manifest.json`, relative to the dbt project root.                      |
-| `dbt.actions`      | Run model / Run tests / Preview built model | Shell buttons in desktop or server-backed VS Code; `{model}` is the model name. |
+| Setting              | Default                                     | Description                                                                          |
+| -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `dbt.manifestPath`   | `target/manifest.json`                      | Path to `manifest.json`, relative to the dbt project root.                           |
+| `dbt.projectActions` | dbt debug / compile / run / test            | Shell buttons in the Project panel; they run regardless of the active model.         |
+| `dbt.modelActions`   | Run model / Run tests / Preview built model | Shell buttons in the Model actions panel; `{model}` is replaced with the model name. |
 
 Project root detection: `DBT_PROJECT_PATH` (env var or `.env` file) → first workspace folder with a `dbt_project.yml`.
 
@@ -57,7 +58,7 @@ by `ref()` for the active target; add `--target` to select a different target.
 Unlike `dbt show --select`, this reads the existing relation rather than running
 the current model SQL. The model must already be built and cannot be ephemeral.
 The row limit caps returned rows, not necessarily warehouse scan cost. If you
-override `dbt.actions`, the configured list replaces the default buttons.
+override `dbt.modelActions`, the configured list replaces the default buttons.
 
 ## Other plugins
 
