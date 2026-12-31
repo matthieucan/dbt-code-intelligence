@@ -2,6 +2,7 @@
 
 Static code intelligence for [dbt](https://www.getdbt.com/) projects in VS Code, driven entirely by dbt's `manifest.json`. No warehouse connection, no catalog, no Python required.
 
+[**Install from Open VSX →**](https://open-vsx.org/extension/matthieucan/dbt-code-intelligence)
 [**Try it in your browser →**](https://matthieucan.github.io/dbt-code-intelligence/)
 
 [![Jaffle Shop in VS Code: hover over ref('stg_orders') to see model docs and columns while browsing order lineage in the dbt sidebar. Click to open the playground.](media/playground.png)](https://matthieucan.github.io/dbt-code-intelligence/)
